@@ -1,0 +1,22 @@
+name: Unzip final website to index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p _unzipped
+          unzip -o website.zip -d _unzipped
+          f=$(find _unzipped -name index.html | head -n 1)
+          if [ -z "$f" ]; then f=$(find _unzipped -name '*.html' | head -n 1); fi
+          echo "Using $f"
+          cp -f "$f" index.html
+          rm -rf _unzipped website.zip
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Replace index.html with final website"
+          git push

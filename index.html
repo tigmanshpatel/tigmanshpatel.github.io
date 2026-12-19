@@ -38,7 +38,7 @@
 <style>
 :root{--bg:#07071a;--bg-alt:#0d0d2b;--panel:#121233;--fg:#f2f2ff;--fg-muted:#a7a9d6;--accent:#565AA6;--accent-bright:#8b8fe0;--accent-soft:rgba(86,90,166,.4);--line:rgba(167,169,214,.22);--font-display:'Archivo',system-ui,sans-serif;--font-body:'Archivo',system-ui,sans-serif;--font-script:'Pinyon Script',cursive;--pad:clamp(20px,4vw,64px);--ease:cubic-bezier(.76,0,.24,1);color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.55}
 a{color:inherit;text-decoration:none}ul,ol{list-style:none}img,video{max-width:100%;display:block}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -851,6 +851,53 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
 .work__pin>.work__index{position:absolute;right:var(--pad);top:11vh}
 .work__pin>.work__total{position:absolute}
 @media (max-width:800px){.work__pin>.work__stage{inset:31vh var(--pad) 9vh}}
+/* ===== Scroll organisation: one smooth-scroll owner, native touch, lighter fixed layers ===== */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{background-color:#050514;background-size:100% 130vh;background-repeat:no-repeat}
+.wi,.c,.tile{will-change:auto}
+.progress{will-change:transform}
+.dither{mix-blend-mode:normal;opacity:.07}
+.work{height:440vh}
+@media (max-width:800px){.work{height:440vh}}
+@media (pointer:coarse){.grain{animation:none;opacity:.035}.dither{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Round 1 scroll test: de-overlap fixed chrome and the services ring */
+.ticks{display:none}
+.emblem{left:12px;top:118px;width:40px;height:40px;opacity:.65}
+#maskFollower{width:118px;height:148px;right:16px}
+.work__pin>.work__index{right:calc(var(--pad) + 148px)}
+.work__total{right:calc(var(--pad) + 148px)}
+.services.is-ring-fallback{height:340vh}
+.services__pin.is-ring{justify-content:flex-start;padding-top:13vh}
+.services__pin.is-ring .services__lead{max-width:40ch;font-size:clamp(1rem,1.5vw,1.25rem);
+  background:linear-gradient(90deg,rgba(5,5,20,.72),rgba(5,5,20,.28) 78%,transparent);
+  padding:.9rem 1.1rem;border-radius:14px}
+.drone-hud{inset:8.5vh var(--pad) 6vh}
+.svc-giant{opacity:.75}
+.services__pin.is-ring .services__label{bottom:23vh}
+.services__pin.is-ring .services__progress{bottom:20.5vh}
+.services__pin.is-ring .svc-rows{bottom:9vh}
+@media (max-width:760px){
+  .topnav{display:none!important}
+  .bottombar,.sound{display:none!important}
+  #maskFollower{width:54px;height:70px;right:2px}
+  .work__pin>.work__index{right:64px}
+  .work__total{right:64px}
+  .wa-float{bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:.65rem 1rem;font-size:.85rem}
+  .services__pin.is-ring{padding-top:11vh}
+  .services__pin.is-ring .services__lead{max-width:32ch;font-size:.95rem}
+  .services__pin.is-ring .services__label{bottom:24vh}
+  .services__pin.is-ring .services__progress{bottom:21.5vh}
+  .services__pin.is-ring .svc-rows{bottom:10vh}
+  .emblem{display:none}
+  .hero__layers{opacity:.45}
+}
+/* Round 2 scroll test: no dead gap before Work, HUD corners clear of pills/chrome */
+.fall{min-height:105vh}
+.fall__b{margin-top:22vh}
+.drone-hud .hud-bl,.drone-hud .hud-br{display:none}
 </style>
 </head>
 <body>
@@ -1023,7 +1070,7 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   }
   function resize(){
     W = innerWidth; H = innerHeight;
-    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.25);
     [bg, loaderC].forEach(function(c){ if (c) { c.width = W*DPR; c.height = H*DPR; } });
     makeDust();
     if (reduced) draw(performance.now());
@@ -1172,7 +1219,12 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   }
   resize();
   if (!reduced) {
-    (function loop(t){ draw(t || performance.now()); requestAnimationFrame(loop); })(performance.now());
+    var lastDraw = 0;
+    (function loop(t){
+      requestAnimationFrame(loop);
+      if (document.hidden || t - lastDraw < 33) return;
+      lastDraw = t; draw(t);
+    })(performance.now());
   }
 })();
 </script>
@@ -1633,14 +1685,22 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   var fine = window.matchMedia("(pointer: fine)").matches;
   var hasGsap = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
   var anim = hasGsap && !reduced;
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); }
+  var coarse = window.matchMedia("(pointer: coarse)").matches;
+  /* The 3D services ring (last script) owns the services pin when it can run;
+     the flat-rail pin below must not be created first and then killed. */
+  var ringWillRun = !reduced && typeof THREE !== "undefined" && !!document.getElementById("servicesGL");
+  if (!location.hash && "scrollRestoration" in history) { history.scrollRestoration = "manual"; window.scrollTo(0, 0); }
   if (anim) document.body.classList.add("gsap-anim");
   if (window.__fxDone && hasGsap) setTimeout(function(){ ScrollTrigger.refresh(); }, 60);
 
   /* ---- Smooth scroll (Lenis + GSAP ticker) ---- */
   var lenis = null;
-  if (!reduced && typeof Lenis !== "undefined") {
-    lenis = new Lenis({ lerp: 0.08 });
+  /* One smooth-scroll owner: Lenis on desktop only. Touch / small screens keep
+     native scrolling, which pinned scrub sections follow without fighting. */
+  if (!reduced && !coarse && innerWidth > 860 && typeof Lenis !== "undefined") {
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false, wheelMultiplier: 1 });
+    window.__lenis = lenis;
     if (typeof gsap !== "undefined") {
       lenis.on("scroll", function(){ if (typeof ScrollTrigger !== "undefined") ScrollTrigger.update(); });
       gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
@@ -1648,11 +1708,21 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
     } else {
       (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
     }
+    if (!window.__fxDone) lenis.stop(); /* loader still up */
+    document.addEventListener("experience:start", function(){
+      if (lenis) lenis.start();
+      if (hasGsap) setTimeout(function(){ ScrollTrigger.refresh(); }, 80);
+    });
   }
   function scrollToTarget(sel){
     var el = typeof sel === "string" ? document.querySelector(sel) : sel;
     if (!el) return;
-    if (lenis) lenis.scrollTo(el); else el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    if (lenis) lenis.scrollTo(el, { duration: 1.2 });
+    else {
+      /* Long native smooth-scrolls fight the user's own scrolling; jump when far. */
+      var far = Math.abs(el.getBoundingClientRect().top) > innerHeight * 1.5;
+      el.scrollIntoView({ behavior: (reduced || far) ? "auto" : "smooth" });
+    }
   }
 
   /* ---- Scroll progress + header hide on scroll down ---- */
@@ -1667,8 +1737,12 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
     if (topbar) topbar.classList.toggle("is-hidden", dir === 1 && y > 220 && !(menuEl && menuEl.classList.contains("is-open")));
     lastY = y;
   }
-  addEventListener("scroll", function(){ onScrollChrome(window.scrollY); }, { passive: true });
-  if (lenis) lenis.on("scroll", function(e){ onScrollChrome(e.scroll); });
+  var chromeTick = false;
+  addEventListener("scroll", function(){
+    if (chromeTick) return; chromeTick = true;
+    requestAnimationFrame(function(){ chromeTick = false; onScrollChrome(window.scrollY); });
+  }, { passive: true });
+  onScrollChrome(window.scrollY);
 
   /* ---- Split text (words/chars in masks, nested script spans preserved) ---- */
   function split(el, type){
@@ -1814,7 +1888,8 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   });
   var toTop = document.getElementById("toTop");
   if (toTop) toTop.addEventListener("click", function(){
-    if (lenis) lenis.scrollTo(0, { duration: 2 }); else window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    if (lenis) lenis.scrollTo(0, { duration: 1.4 });
+    else window.scrollTo({ top: 0, behavior: (reduced || window.scrollY > innerHeight * 1.5) ? "auto" : "smooth" });
   });
 
   /* ---- Ambient sound toggle (synth pad + equalizer bars) ---- */
@@ -1845,8 +1920,8 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   var canvas = document.getElementById("hero3d");
   if (!reduced && typeof THREE !== "undefined" && canvas) {
     try {
-      var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, preserveDrawingBuffer: false });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100); camera.position.z = 5;
       var mesh = new THREE.Mesh(
@@ -2062,17 +2137,17 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   }
 
   /* ---- Services: dynamic counter-moving pill rows with 3D tilt (template v4) ---- */
-  if (anim) {
+  if (anim && !ringWillRun) {
     document.querySelectorAll(".svc-row").forEach(function(row){
       var tr = row.querySelector(".svc-track"), d = +row.dataset.dir || -1;
       var rowDist = function(){ return Math.max(0, tr.scrollWidth - innerWidth); };
       gsap.fromTo(tr, { x: function(){ return d < 0 ? 0 : -rowDist(); } },
         { x: function(){ return d < 0 ? -rowDist() : 0; }, ease: "none",
-          scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 1, invalidateOnRefresh: true } });
+          scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
       tr.querySelectorAll(".svc-pill").forEach(function(c, i){
         gsap.fromTo(c, { rotationY: d * 25, y: i % 2 ? 16 : -16 },
           { rotationY: d * -25, y: i % 2 ? -16 : 16, ease: "none",
-            scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: 1 } });
+            scrollTrigger: { trigger: row, start: "top bottom", end: "bottom top", scrub: true } });
       });
     });
   }
@@ -2084,9 +2159,9 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
         var rScene = new THREE.Scene();
         var rCam = new THREE.PerspectiveCamera(45, 1, 0.1, 100); rCam.position.z = 6;
         var rRen = new THREE.WebGLRenderer({ canvas: ringCanvas, alpha: true, antialias: true });
-        rRen.setPixelRatio(Math.min(devicePixelRatio, 2));
+        rRen.setPixelRatio(Math.min(devicePixelRatio, 1.5));
         var knot = new THREE.Mesh(
-          new THREE.TorusKnotGeometry(1.4, 0.38, 200, 24),
+          new THREE.TorusKnotGeometry(1.4, 0.38, 140, 18),
           new THREE.MeshStandardMaterial({ color: 0x565AA6, metalness: 0.85, roughness: 0.22 })
         );
         rScene.add(knot, new THREE.AmbientLight(0xffffff, 0.45));
@@ -2151,7 +2226,7 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   var track = document.getElementById("servicesRail");
   var servicesPinned = false;
   if (track) track.querySelectorAll(".tile").forEach(function(t){ t.setAttribute("data-cursor", "SCROLL"); });
-  if (anim && servicesPin && track) {
+  if (anim && servicesPin && track && !ringWillRun) {
     servicesPin.classList.add("is-pinned");
     var dist = function(){ return Math.max(0, track.scrollWidth - innerWidth + innerWidth * 0.08); };
     if (dist() > 40) {
@@ -2159,7 +2234,7 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
       gsap.set(".services__legacy", { yPercent: -50 });
       gsap.set(".tile", { transformPerspective: 1300 });
       gsap.timeline({ scrollTrigger: { trigger: servicesPin, start: "top top", end: function(){ return "+=" + dist(); },
-          pin: true, scrub: 1, invalidateOnRefresh: true } })
+          pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 30, scrub: 0.4, invalidateOnRefresh: true } })
         .to(track, { x: function(){ return -dist(); }, duration: 1.28, ease: "none" }, 0)
         .fromTo(".tile img", { xPercent: -5 }, { xPercent: 5, duration: 1.28, ease: "none" }, 0)
         .fromTo(".tile", { rotationY: 18, rotationZ: 1.6, y: 38 },
@@ -2170,7 +2245,7 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
         scrollTrigger: { trigger: servicesPin, start: "top 70%" } });
     } else servicesPin.classList.remove("is-pinned");
   }
-  if (track && !servicesPinned && !reduced && servicesPin) {
+  if (track && !servicesPinned && !reduced && servicesPin && !ringWillRun) {
     /* inline fallback: sticky pin, tiles drift/tilt, LEGACY slides, progress fills */
     var svcSection = document.getElementById("services");
     var legacyEl = servicesPin.querySelector(".services__legacy");
@@ -2200,11 +2275,14 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
       });
     }
     svcMeasure(); svcUpdate();
-    addEventListener("scroll", svcUpdate, { passive: true });
-    if (lenis) lenis.on("scroll", svcUpdate);
+    var svcTick = false;
+    addEventListener("scroll", function(){
+      if (svcTick) return; svcTick = true;
+      requestAnimationFrame(function(){ svcTick = false; svcUpdate(); });
+    }, { passive: true });
     addEventListener("resize", function(){ svcMeasure(); svcUpdate(); });
     addEventListener("load", function(){ svcMeasure(); svcUpdate(); });
-  } else if (track && !servicesPinned) {
+  } else if (track && !servicesPinned && !ringWillRun) {
     var down = false, sx = 0, sl = 0;
     track.addEventListener("pointerdown", function(e){ down = true; sx = e.pageX; sl = track.scrollLeft; });
     addEventListener("pointerup", function(){ down = false; });
@@ -2216,7 +2294,7 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   var fallPinned = false;
   if (anim && fall) {
     fall.classList.add("is-pinned"); fallPinned = true;
-    gsap.timeline({ scrollTrigger: { trigger: fall, start: "top top", end: "+=150%", pin: true, scrub: 1 } })
+    gsap.timeline({ scrollTrigger: { trigger: fall, start: "top top", end: function(){ return "+=" + (innerWidth < 700 ? 110 : 130) + "%"; }, pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 20, scrub: 0.4, invalidateOnRefresh: true } })
       .from(".fall__a", { opacity: 0, y: -150 }, 0)
       .to(fig, { y: function(){ return innerHeight * 1.35; }, rotation: 25, ease: "none" }, 0)
       .to(".fall__hero", { opacity: 1, scale: 1.06 }, 0.2)
@@ -2234,7 +2312,8 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
     if (i === cur) return;
     var dir = i > cur ? 1 : -1;
     var prev = projects[cur], next = projects[i];
-    if (anim && prev && next) {
+    var jump = Math.abs(i - cur) > 1; /* fast scroll: land clean, do not stack wipes */
+    if (anim && prev && next && !jump) {
       var prevImg = prev.querySelector(".project__img");
       gsap.to(prevImg, { clipPath: dir > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)", duration: 0.7, ease: "power3.inOut", overwrite: true,
         onComplete: function(){ prev.classList.remove("is-active"); gsap.set(prevImg, { clipPath: "inset(0)" }); } });
@@ -2249,6 +2328,15 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
       index.textContent = String(i + 1).padStart(2, "0");
       gsap.fromTo(index, { yPercent: dir * 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", overwrite: true });
     } else {
+      if (anim) {
+        projects.forEach(function(p){
+          gsap.killTweensOf(p.querySelector(".project__img"));
+          gsap.killTweensOf(p.querySelectorAll(".num, h3, p, .project__view"));
+          gsap.set(p.querySelector(".project__img"), { clearProps: "clipPath" });
+          gsap.set(p.querySelectorAll(".num, h3, p, .project__view"), { clearProps: "transform,opacity" });
+        });
+        gsap.killTweensOf(index); gsap.set(index, { clearProps: "transform,opacity" });
+      }
       projects.forEach(function(p, n){ p.classList.toggle("is-active", n === i); });
       index.textContent = String(i + 1).padStart(2, "0");
     }
@@ -2272,10 +2360,10 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
   }
   if (anim && window.matchMedia("(min-width: 861px)").matches) {
     light(0);
-    ScrollTrigger.create({ trigger: "#processPin", start: "top top", end: "+=220%", pin: true,
+    ScrollTrigger.create({ trigger: "#processPin", start: "top top", end: "+=170%", pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 10, invalidateOnRefresh: true,
       onUpdate: function(s){ light(Math.min(steps.length - 1, Math.floor(s.progress * steps.length))); } });
     gsap.to(".process__bg", { scale: 1.15, ease: "none",
-      scrollTrigger: { trigger: "#processPin", start: "top top", end: "+=220%", scrub: true } });
+      scrollTrigger: { trigger: "#processPin", start: "top top", end: "+=170%", scrub: true, invalidateOnRefresh: true } });
   } else {
     steps.forEach(function(li){ li.classList.add("is-active"); });
     if (processBar) processBar.style.transform = "scaleX(1)";
@@ -2320,10 +2408,24 @@ body:has(.menu.is-open) .topnav,body:has(.menu.is-open) #maskFollower,body:has(.
       show(Math.min(projects.length - 1, Math.floor(prog * projects.length)));
     }
   }
-  addEventListener("scroll", onScrollSections, { passive: true });
-  if (lenis) lenis.on("scroll", onScrollSections);
+  var sectionTick = false;
+  addEventListener("scroll", function(){
+    if (sectionTick) return; sectionTick = true;
+    requestAnimationFrame(function(){ sectionTick = false; onScrollSections(); });
+  }, { passive: true });
   onScrollSections();
-  addEventListener("load", function(){ if (hasGsap) ScrollTrigger.refresh(); });
+  /* Pin positions are only final once images and fonts have settled. */
+  var refreshTimer = null;
+  function queueRefresh(){
+    if (!hasGsap) return;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(function(){ ScrollTrigger.refresh(); }, 180);
+  }
+  addEventListener("load", queueRefresh);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueRefresh);
+  document.querySelectorAll("img").forEach(function(img){
+    if (!img.complete) img.addEventListener("load", queueRefresh, { once: true });
+  });
 
   /* ---- Footer local time — Bilaspur, IST ---- */
   var footerTime = document.getElementById("footerTime");
@@ -2401,7 +2503,7 @@ if (dc && pin) {
   // deterministic pseudo-random per rig
   function rnd(n){ var x=Math.sin(n*127.1)*43758.5453; return x-Math.floor(x); }
   function sizeDrone(){
-    var r = pin.getBoundingClientRect(), dpr = Math.min(1.5, devicePixelRatio||1);
+    var r = pin.getBoundingClientRect(), dpr = Math.min(1.25, devicePixelRatio||1);
     DW = r.width; DH = r.height;
     dc.width = Math.max(2, DW*dpr); dc.height = Math.max(2, DH*dpr);
     dctx.setTransform(dpr,0,0,dpr,0,0);
@@ -2486,7 +2588,7 @@ if (dc && pin) {
     if (hudSpd) hudSpd.textContent = Math.round(14 + prog*22) + "kt";
     var rig = clamp(Math.floor(prog*8)+1,1,8);
     if (hudRig) hudRig.textContent = (rig<10?"0":"")+rig+" / 08";
-    tiles.forEach(function(tile){
+    if (!pin.classList.contains("is-ring")) tiles.forEach(function(tile){
       var r = tile.getBoundingClientRect();
       var hot = Math.abs(r.left + r.width/2 - innerWidth/2) < innerWidth*0.24;
       tile.classList.toggle("is-rig-hot", hot);
@@ -2530,18 +2632,25 @@ var maskWrap=document.getElementById("maskFollower"), maskCanvas=document.getEle
 var sectionNames=[["home","Home"],["about","About"],["services","Services"],["fall","The Fall"],
   ["work","My Work"],["process","Process"],["testimonials","Proof"],["publishing","Publishing"],
   ["community","Community"],["contact","Contact"]];
-function currentSection(){
-  var mid=innerHeight*0.5, cur=sectionNames[0];
-  sectionNames.forEach(function(sn){
+var secOffsets=[];
+function measureSections(){
+  secOffsets=sectionNames.map(function(sn){
     var el=document.getElementById(sn[0]);
-    if(el && el.getBoundingClientRect().top<=mid) cur=sn;
+    return el ? el.getBoundingClientRect().top+scrollY : Infinity;
   });
+}
+function currentSection(){
+  var mid=scrollY+innerHeight*0.5, cur=sectionNames[0];
+  sectionNames.forEach(function(sn,i){ if(secOffsets[i]<=mid) cur=sn; });
   return cur;
 }
+measureSections();
+addEventListener("resize",measureSections);
+addEventListener("load",function(){ setTimeout(measureSections,250); });
 if (maskWrap && maskCanvas && typeof THREE!=="undefined") {
   try{
     var mRen=new THREE.WebGLRenderer({canvas:maskCanvas,alpha:true,antialias:true});
-    mRen.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    mRen.setPixelRatio(Math.min(1.5,devicePixelRatio||1));
     var mScene=new THREE.Scene();
     var mCam=new THREE.PerspectiveCamera(42,148/186,0.1,50); mCam.position.z=6.4;
     lights(mScene);
@@ -2595,9 +2704,11 @@ if (maskWrap && maskCanvas && typeof THREE!=="undefined") {
     }
     sizeMask(); addEventListener("resize",sizeMask);
 
-    var mY=0, mTargetY=0, mRot=0, lastSec="";
+    var mY=0, mTargetY=0, mRot=0, lastSec="", mFrames=0;
     function maskLoop(t){
       requestAnimationFrame(maskLoop);
+      if(document.hidden) return;
+      if(++mFrames % 240 === 0) measureSections(); /* pin spacers settle after refresh */
       var max=document.documentElement.scrollHeight-innerHeight;
       var prog=max>0?clamp(scrollY/max,0,1):0;
       var travel=innerHeight-(maskWrap.clientHeight||186)-140; // top -> bottom of viewport
@@ -2630,12 +2741,12 @@ var fCanvas=document.getElementById("footer3d");
 if (fCanvas && typeof THREE!=="undefined") {
   try{
     var fRen=new THREE.WebGLRenderer({canvas:fCanvas,alpha:true,antialias:true});
-    fRen.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    fRen.setPixelRatio(Math.min(1.5,devicePixelRatio||1));
     var fScene=new THREE.Scene();
     var fCam=new THREE.PerspectiveCamera(44,1,0.1,50); fCam.position.z=7;
     lights(fScene);
     var model=new THREE.Group(); fScene.add(model);
-    var knot=new THREE.Mesh(new THREE.TorusKnotGeometry(1.45,0.42,220,28),
+    var knot=new THREE.Mesh(new THREE.TorusKnotGeometry(1.45,0.42,160,20),
       new THREE.MeshStandardMaterial({color:0x7a7ed6,metalness:0.75,roughness:0.24,emissive:0x2c2e72,emissiveIntensity:0.9}));
     model.add(knot);
     var core=new THREE.Mesh(new THREE.SphereGeometry(0.62,32,32),
@@ -2672,7 +2783,48 @@ if (fCanvas && typeof THREE!=="undefined") {
 }
 })();
 </script>
-<script>(function(){"use strict";var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;var ticks=document.getElementById("ticks"),N=36,els=[];if(ticks)for(var i=0;i<N;i++){var t=document.createElement("i");ticks.appendChild(t);els.push(t);}var aboutTitle=document.querySelector(".about__title"),emblem=document.querySelector(".emblem"),giant=document.getElementById("svcGiant"),titles=["Orchestration","Channels","Clipping","Automation","Testing","Scripts","Publishing","Reporting"],rig=document.getElementById("hudRig"),lastTitle="",backdrop=document.getElementById("workBackdrop"),lastBg="";function frame(){var h=document.documentElement,max=h.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0,on=Math.round(p*N);els.forEach(function(e,i){e.classList.toggle("on",i<on)});if(aboutTitle){var r=aboutTitle.getBoundingClientRect(),f=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(innerHeight*.6)));aboutTitle.style.backgroundSize=(f*100)+"% 100%";}if(emblem&&!reduced)emblem.style.transform="translateY("+(p*26)+"px) rotate("+(p*140)+"deg)";if(giant&&rig){var m=/(\d+)/.exec(rig.textContent||""),idx=m?Math.min(7,parseInt(m[1],10)-1):0;if(titles[idx]!==lastTitle){lastTitle=titles[idx];giant.textContent=lastTitle;}}var a=document.querySelector(".project.is-active img");if(a&&backdrop){var src=a.getAttribute("src");if(src!==lastBg){lastBg=src;backdrop.style.backgroundImage="url("+src+")";}}requestAnimationFrame(frame);}requestAnimationFrame(frame);})();</script><script>
+<script>
+(function(){
+"use strict";
+var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var ticks=document.getElementById("ticks"),N=36,els=[];
+if(ticks)for(var i=0;i<N;i++){var t=document.createElement("i");ticks.appendChild(t);els.push(t);}
+var aboutTitle=document.querySelector(".about__title"),emblem=document.querySelector(".emblem"),
+    giant=document.getElementById("svcGiant"),rig=document.getElementById("hudRig"),
+    backdrop=document.getElementById("workBackdrop"),workIndex=document.getElementById("workIndex"),
+    titles=["Orchestration","Channels","Clipping","Automation","Testing","Scripts","Publishing","Reporting"],
+    lastTitle="",lastBg="",lastY=-1,lastIdx="",aboutTop=0;
+function measureAbout(){ if(aboutTitle) aboutTop=aboutTitle.getBoundingClientRect().top+scrollY; }
+measureAbout(); addEventListener("resize",measureAbout);
+addEventListener("load",function(){ setTimeout(measureAbout,250); });
+function frame(){
+  requestAnimationFrame(frame);
+  if(document.hidden) return;
+  var y=scrollY;
+  if(y!==lastY){
+    lastY=y;
+    var h=document.documentElement,max=h.scrollHeight-innerHeight,
+        p=max>0?Math.min(1,Math.max(0,y/max)):0,on=Math.round(p*N);
+    els.forEach(function(e,i){e.classList.toggle("on",i<on);});
+    if(aboutTitle){
+      var f=Math.min(1,Math.max(0,(innerHeight*.85-(aboutTop-y))/(innerHeight*.6)));
+      aboutTitle.style.backgroundSize=(f*100)+"% 100%";
+    }
+    if(emblem&&!reduced)emblem.style.transform="translateY("+(p*26)+"px) rotate("+(p*140)+"deg)";
+  }
+  if(giant&&rig){
+    var m=/(\d+)/.exec(rig.textContent||""),idx=m?Math.min(7,parseInt(m[1],10)-1):0;
+    if(titles[idx]!==lastTitle){lastTitle=titles[idx];giant.textContent=lastTitle;}
+  }
+  if(backdrop&&workIndex&&workIndex.textContent!==lastIdx){
+    lastIdx=workIndex.textContent;
+    var a=document.querySelector(".project.is-active img");
+    if(a){var src=a.getAttribute("src");if(src!==lastBg){lastBg=src;backdrop.style.backgroundImage="url("+src+")";}}
+  }
+}
+requestAnimationFrame(frame);
+})();
+</script><script>
 /* ===== v7: services 3D ring (bent cylinder), project detail overlay,
    journal hover preview fallback, mobile process progress.
    Adapted from portfolio-starter src/js/services3d.js + sections.js (classic script). ===== */
@@ -2693,6 +2845,7 @@ if (detail) {
     detail.classList.toggle("is-open", open);
     detail.setAttribute("aria-hidden", String(!open));
     document.body.style.overflow = open ? "hidden" : "";
+    if (window.__lenis) { open ? window.__lenis.stop() : window.__lenis.start(); }
     if (open) dClose.focus();
     else if (lastView) lastView.focus();
   }
@@ -2756,7 +2909,11 @@ if (processPin && !reduced) {
     pSteps.forEach(function(li, n){ li.classList.toggle("is-active", n === active); li.style.opacity = n === active ? "1" : ".35"; li.style.transform = "none"; });
     if (pBar) pBar.style.transform = "scaleX(" + prog + ")";
   };
-  addEventListener("scroll", processTick, { passive:true });
+  var processQueued = false;
+  addEventListener("scroll", function(){
+    if (processQueued) return; processQueued = true;
+    requestAnimationFrame(function(){ processQueued = false; processTick(); });
+  }, { passive:true });
   addEventListener("resize", processTick);
   processTick();
 }
@@ -2791,7 +2948,7 @@ var VERT = "uniform float uR; varying vec2 vUv;" +
   "void main(){ vUv = uv; vec3 p = position; float a = p.x / uR; p.x = uR * sin(a); p.z += uR * (cos(a) - 1.);" +
   "gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }";
 var FRAG = "uniform sampler2D uTex; uniform vec2 uScale; uniform float uVel, uFront, uHover; varying vec2 vUv;" +
-  "void main(){ vec2 uv = (vUv - .5) * uScale + .5; vec2 s = vec2(uVel * .012, 0.);" +
+  "void main(){ vec2 uv = (vUv - .5) * uScale + .5; vec2 s = vec2(uVel * .005, 0.);" +
   "vec3 c = vec3(texture2D(uTex, uv + s).r, texture2D(uTex, uv).g, texture2D(uTex, uv - s).b);" +
   "float g = dot(c, vec3(.3, .59, .11));" +
   "c = mix(vec3(g), c, .3 + .7 * max(uFront, uHover));" +
@@ -2811,7 +2968,7 @@ function placeholder(i){
 
 try {
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   var N = NAMES.length, R = 4.6, W = 2.4, H = 3.1, STEP = Math.PI * 2 / N;
@@ -2863,8 +3020,12 @@ try {
 
   var section = document.getElementById("services");
   if (hasST) {
-    ScrollTrigger.create({ trigger: pin, start: "top top", end: "+=400%", pin: true, scrub: true,
-      snap: { snapTo: 1 / (N - 1), duration: { min: 0.2, max: 0.6 }, ease: "power2.inOut" },
+    /* No snap: it fought Lenis momentum and touch scrolling. The ring eases
+       toward the scroll position in its render loop instead. */
+    ScrollTrigger.create({ trigger: pin, start: "top top",
+      end: function(){ return "+=" + (innerWidth < 700 ? 220 : 280) + "%"; },
+      pin: true, pinSpacing: true, anticipatePin: 1, refreshPriority: 30,
+      scrub: true, invalidateOnRefresh: true,
       onUpdate: function(s){ prog = s.progress; scrollRot = s.progress * total; } });
     ScrollTrigger.create({ trigger: section, start: "top bottom", end: "bottom top",
       onToggle: function(s){ visible = s.isActive; } });
@@ -2890,7 +3051,7 @@ try {
   var bar = document.getElementById("servicesProgress");
   var hudRig = document.getElementById("hudRig");
   var rows = Array.prototype.slice.call(document.querySelectorAll(".svc-row"));
-  var frames = 0;
+  var frames = 0, lastCurShown = -1;
 
   renderer.setAnimationLoop(function(time){
     if (!visible) return;
@@ -2898,10 +3059,10 @@ try {
     if (!down) drag *= 0.95;
     var prev = cur;
     cur += (scrollRot + drag - cur) * 0.08;
-    var vel = (cur - prev) * 60;
+    var vel = clamp((cur - prev) * 60, -1.6, 1.6); /* cap: uncapped velocity threw rainbow fringing + heavy tilt */
     ring.rotation.y = -cur;
     ring.rotation.x = 0.06 + ptr.y * 0.05;
-    ring.rotation.z = -vel * 0.04;
+    ring.rotation.z = -vel * 0.025;
     camera.position.x += (ptr.x * 0.8 - camera.position.x) * 0.05;
     camera.position.y += (ptr.y * 0.3 - camera.position.y) * 0.05;
     camera.lookAt(0, 0, 0);
@@ -2919,11 +3080,14 @@ try {
       p.position.y = Math.sin(t * 0.8 + i) * 0.06;
       p.scale.setScalar(1 + f * f * 0.1);
     });
-    if (giant) giant.style.transform = "translate(calc(-50% + " + Math.round(-cur * 90) + "px),-50%)";
-    if (bar) bar.style.transform = "scaleX(" + clamp(total ? cur / total : 0, 0, 1) + ")";
-    /* keep the drone HUD + giant word in sync with the ring */
-    var dist = Math.max(1, track.scrollWidth - innerWidth);
-    track.style.transform = "translateX(" + Math.round(-prog * dist) + "px)";
+    if (Math.abs(cur - lastCurShown) > 0.001) {
+      lastCurShown = cur;
+      if (giant) giant.style.transform = "translate(calc(-50% + " + Math.round(-cur * 90) + "px),-50%)";
+      if (bar) bar.style.transform = "scaleX(" + clamp(total ? cur / total : 0, 0, 1) + ")";
+      /* keep the drone HUD + giant word in sync with the ring */
+      var dist = Math.max(1, track.scrollWidth - innerWidth);
+      track.style.transform = "translateX(" + Math.round(-prog * dist) + "px)";
+    }
     var k = ((Math.round(cur / STEP) % N) + N) % N;
     if (hudRig) hudRig.textContent = String(k + 1).padStart(2, "0") + " / 08";
     if (k !== idx) {

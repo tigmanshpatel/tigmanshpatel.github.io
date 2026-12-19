@@ -1,0 +1,32 @@
+name: Unzip premium website
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          ls -lh website.zip
+          mkdir -p _unzipped _keep
+          unzip -o website.zip -d _unzipped
+          find _unzipped -type f | head -n 300
+          f=$(find _unzipped -name index.html -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+          if [ -z "$f" ]; then f=$(find _unzipped -name '*.html' -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-); fi
+          test -n "$f"
+          src=$(dirname "$f")
+          echo "Using $f from $src"
+          for k in 404.html sitemap.xml robots.txt; do if [ -f "$k" ]; then cp -a "$k" "_keep/$k"; fi; done
+          rsync -a --exclude='.github/' --exclude='404.html' --exclude='sitemap.xml' --exclude='robots.txt' --exclude='website.zip' --exclude='__MACOSX/' --exclude='.DS_Store' "$src"/ ./
+          if [ "$(basename "$f")" != "index.html" ]; then cp -f "$f" index.html; fi
+          for k in 404.html sitemap.xml robots.txt; do if [ -f "_keep/$k" ]; then cp -a "_keep/$k" "$k"; fi; done
+          rm -rf _unzipped _keep website.zip
+          ls -lh index.html 404.html sitemap.xml robots.txt
+          find . -path ./.git -prune -o -type f -print | sort | head -n 300
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Replace index.html with premium website from website.zip"; git push; fi

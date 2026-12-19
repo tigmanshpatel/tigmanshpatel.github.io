@@ -1,0 +1,55 @@
+name: Replace index from release (scroll fix)
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download website.zip from release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/in
+          gh release download "${{ github.event.release.tag_name }}" --repo "${{ github.repository }}" --pattern "website.zip" --dir /tmp/in
+          ls -lh /tmp/in
+      - name: Extract index.html only
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, sys
+          with zipfile.ZipFile('/tmp/in/website.zip') as z:
+              names=[n for n in z.namelist() if not n.endswith('/')]
+              print('ZIP CONTENTS:')
+              for n in names:
+                  print(n)
+              cands=[n for n in names if (n.lower()=='index.html' or n.lower().endswith('/index.html')) and '__macosx' not in n.lower()]
+              if not cands:
+                  htmls=[n for n in names if n.lower().endswith('.html') and '404' not in n.lower() and '__macosx' not in n.lower()]
+                  if len(htmls)==1:
+                      cands=htmls
+                  else:
+                      sys.exit('No index.html in zip: '+repr(names))
+              cands.sort(key=lambda n:(n.count('/'), len(n)))
+              chosen=cands[0]
+              data=z.read(chosen)
+              print('CHOSEN:', chosen, len(data))
+              if len(data)<1000:
+                  sys.exit('index.html too small')
+              pathlib.Path('index.html').write_bytes(data)
+          PY
+          ls -lh index.html 404.html sitemap.xml robots.txt
+          head -c 500 index.html; echo
+      - name: Commit index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/unzip-website-scroll.yml
+          git add index.html .github/workflows/unzip-website-scroll.yml
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Replace index.html with website.zip contents (scroll fix)"
+          git push origin HEAD:main

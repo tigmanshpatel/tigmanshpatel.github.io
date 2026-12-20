@@ -1,0 +1,37 @@
+name: Replace index from release (loop 303)
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  replace:
+    if: github.event.release.tag_name == 'website-loop-303-20261220'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download "${{ github.event.release.tag_name }}" --pattern '*.zip' --dir /tmp/rel
+          ls -lh /tmp/rel
+      - name: Replace index.html only
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/site
+          unzip -o /tmp/rel/*.zip -d /tmp/site >/dev/null
+          SRC="$(find /tmp/site -maxdepth 3 -name index.html -print -quit)"
+          test -n "$SRC"
+          cp "$SRC" index.html
+          test -s 404.html
+          test -s sitemap.xml
+          test -s robots.txt
+          rm -f .github/workflows/unzip-website-loop-303.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/unzip-website-loop-303.yml
+          git commit -m "Replace index.html from website.zip (loop 303)"
+          git push

@@ -4801,7 +4801,7 @@ body:has(.menu.is-open) .wa-float,body:has(.menu.is-open) .sound{display:none!im
 @media (max-width:700px){
   .footer-stage{height:clamp(420px,62vh,520px)}
   .footer-stage .footer-model{width:min(300px,64vw)}
-  .orbit-pill{padding:.46rem .82rem;letter-spacing:.11em}
+  .orbit-pill{padding:.46rem .82rem;letter-spacing:.11em;backdrop-filter:none;-webkit-backdrop-filter:none}
   .orbit-pill--script{padding:.26rem .95rem .42rem}
   .orbit-ellipse{width:calc(100% - 108px);height:168px}
   .orbit-ellipse--b{width:calc(100% - 140px);height:132px}
@@ -4821,15 +4821,17 @@ body:has(.menu.is-open) .wa-float,body:has(.menu.is-open) .sound{display:none!im
    at the bottom either — on desktop and on mobile. */
 .hero__portrait{
   left:48%;right:auto;transform:translateX(-50%);
-  width:min(44vw,580px,66svh);height:auto;aspect-ratio:954/1100;
-  bottom:56px;overflow:visible;opacity:1}
+  /* R4: dominant portrait scale like the reference — ~24% larger,
+     still whole head + both shoulders inside the hero */
+  width:min(54vw,720px,80svh);height:auto;aspect-ratio:954/1100;
+  bottom:20px;overflow:visible;opacity:1}
 .hero__portrait img{
   width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .wa-float img{height:auto;aspect-ratio:954/1100;object-fit:contain;object-position:center}
 @media (max-width:760px){
   .hero__portrait{
-    left:50%;width:min(68vw,320px,40svh);
-    bottom:calc(288px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    left:50%;width:min(84vw,380px,52svh);
+    bottom:calc(200px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 @media print{.hero__portrait{width:min(420px,80vw);bottom:0}}
 </style>
@@ -9183,9 +9185,10 @@ function makeScene(camZ,fov){
 
 var renderer;
 try{
-  renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  /* R4 perf: no MSAA on phones (mask is small there, DPR already 1) */
+  renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:innerWidth>=760});
 }catch(e){canvas.style.display="none";return;}
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1:1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1.5:1.15));
 var stage=makeScene(9,40);
 var mask=buildMask(false);
 stage.scene.add(mask.root);
@@ -9197,8 +9200,8 @@ var fCanvas=document.getElementById("footer3d");
 var fStage=null,fMask=null,fRenderer=null;
 if(fCanvas){
   try{
-    fRenderer=new THREE.WebGLRenderer({canvas:fCanvas,alpha:true,antialias:true});
-    fRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+    fRenderer=new THREE.WebGLRenderer({canvas:fCanvas,alpha:true,antialias:innerWidth>=760});
+    fRenderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<760?1.5:1.15));
     fStage=makeScene(7.4,42);
     fMask=buildMask(true);
     fMask.root.scale.setScalar(.92);
@@ -9216,11 +9219,24 @@ var PARTIAL={home:1,start:.16,publishing:.45,community:.45};
 var secIds=["home","start","about","services","fall","work","process","testimonials",
   "archive","blog","publishing","community","legal","faq","contact"];
 var secTops=[];
+/* R4: face + footer geometry cached in document coords, refreshed
+   with the section tops — the render loop does no layout reads. */
+var portraitEl=document.querySelector(".hero__portrait");
+var faceDoc=null,footerDoc=null;
 function measureSections(){
   secTops=secIds.map(function(id){
     var el=document.getElementById(id);
     return el?el.getBoundingClientRect().top+scrollY:Infinity;
   });
+  if(portraitEl){
+    var pr=portraitEl.getBoundingClientRect();
+    if(pr.width>40)faceDoc={x:pr.left+pr.width*.531,y:pr.top+scrollY+pr.height*.375,w:pr.width};
+  }
+  if(footerStageEl){
+    var fr=footerStageEl.getBoundingClientRect();
+    footerDoc={top:fr.top+scrollY,height:fr.height,left:fr.left,width:fr.width,
+      modelW:footerModelEl?footerModelEl.getBoundingClientRect().width:340};
+  }
 }
 measureSections();
 addEventListener("load",function(){setTimeout(measureSections,300);});
@@ -9242,6 +9258,7 @@ resize();addEventListener("resize",resize);
 var introStart=null,flash=0;
 function beginIntro(){
   if(introStart!==null)return;
+  measureSections(); /* face fit measured after the portrait settles */
   introStart=performance.now();
   document.body.classList.add("mask-intro");
 }
@@ -9253,112 +9270,161 @@ addEventListener("mousemove",function(e){mouseX=e.clientX/innerWidth-.5;},{passi
 
 var cur={x:vw/2,y:vh*.44,w:300,rot:0,op:0};
 var lastY=scrollY,spinKick=0,lastT=performance.now(),frame=0,lastFooterOp=-1;
+var smoothProg=null,settle=0,introScale=1;
+var smoother=function(t){t=clamp(t,0,1);return t*t*t*(t*(t*6-15)+10);};
+var easeInOut=function(t){t=clamp(t,0,1);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;};
 
 function loop(now){
   requestAnimationFrame(loop);
   var dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;
   if(document.hidden)return;
-  if(++frame%360===0)measureSections();
+  if(++frame%600===0)measureSections();
   if(introStart===null&&document.body.classList.contains("is-started"))beginIntro();
 
   var max=document.documentElement.scrollHeight-vh;
   var prog=max>0?clamp(scrollY/max,0,1):0;
-  var vel=scrollY-lastY;lastY=scrollY;
-  if(!reduced)spinKick=clamp(spinKick+vel*.0016,-1.4,1.4);
-  spinKick*=Math.pow(.12,dt); /* decay */
+  /* R3 spin: damp the scroll progress itself, so rotation is one
+     continuous turn tied to scroll — no rubber-band lag, no judder.
+     Velocity lean is dt-normalised (refresh-rate independent). */
+  if(smoothProg===null)smoothProg=prog;
+  smoothProg=lerp(smoothProg,prog,reduced?1:1-Math.exp(-dt*9));
+  if(Math.abs(smoothProg-prog)<.00001)smoothProg=prog;
+  var vel=(scrollY-lastY)/Math.max(dt,.001);lastY=scrollY;
+  var kickTarget=reduced?0:clamp(vel*.00032,-.5,.5);
+  spinKick=lerp(spinKick,kickTarget,1-Math.exp(-dt*5));
 
-  /* intro timeline: fly in, join, hold, shrink to companion size */
+  /* R3 intro: halves start as the loader wipe lifts (160ms in),
+     fly 1500ms on one shared in-out curve — offset, turn and arc
+     all ease together, meet without crossing, hold joined ~640ms,
+     then shrink over 1250ms. No linear rotation, no bounce-back. */
   var fly=0,shrink=0;
   if(introStart!==null){
     var t=now-introStart;
-    fly=reduced?1:clamp(t/1150,0,1);
-    shrink=reduced?1:smooth((t-1550)/950);
+    fly=reduced?1:clamp((t-160)/1500,0,1);
+    shrink=reduced?1:smoother((t-2300)/1250);
     if(fly>=1&&flash===0&&!reduced)flash=1;
     if(shrink>=1)document.body.classList.remove("mask-intro");
   }
   flash*=Math.pow(.06,dt);
-  var easeOutBack=function(p){var c=1.35;return 1+ (c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
-  var offset=(1-(reduced?1:easeOutBack(fly)))*8;
+  var flyE=reduced?1:easeInOut(fly);
+  var offset=(1-flyE)*8;
   mask.left.position.x=-offset;mask.right.position.x=offset;
-  mask.left.rotation.y=-(1-fly)*.95;mask.right.rotation.y=(1-fly)*.95;
-  var crestS=reduced?1:smooth((fly-.5)/.5);
+  var arc=reduced?0:Math.sin(flyE*Math.PI)*.16;
+  mask.left.position.y=arc;mask.right.position.y=arc;
+  mask.left.rotation.y=-(1-flyE)*.95;mask.right.rotation.y=(1-flyE)*.95;
+  /* halves arrive slightly large and settle onto the face as they join */
+  introScale=reduced?1:(1.28-.28*flyE)+(fly>=1?Math.sin(clamp((now-introStart-1660)/520,0,1)*Math.PI)*.018:0);
+  var crestS=reduced?1:smooth((flyE-.62)/.38);
   mask.crest.scale.setScalar(Math.max(.001,crestS));
   mask.glow.material.opacity=.15+.13*crestS+flash*.35+(reduced?0:Math.sin(now*.0016)*.03);
   mask.gem.rotation.y=now*.0018;
 
-  /* where the mask wants to be */
-  var followW=vw<760?Math.min(vw*.50,214):Math.min(vw*.22,292);
-  var introW=Math.min(vw*.78,780);
-  var tx=vw/2,ty=lerp(vh*.44,vh*.52,shrink),tw=lerp(introW,followW,shrink);
+  /* where the mask wants to be.
+     R4 face fit: the joined mask is sized to the headshot itself
+     (shell ≈ head width, wings just past it) and centred on the
+     eyes — on mobile too, where viewport sizing made it oversized
+     and low. It stays on the face until scrolling carries it to
+     the viewport centre, where it then follows and spins. */
+  var followW=vw<760?Math.min(vw*.40,168):Math.min(vw*.19,262);
+  var faceX=faceDoc?faceDoc.x:vw/2;
+  var faceY=faceDoc?faceDoc.y-scrollY:vh*.44;
+  var introW=faceDoc?faceDoc.w*.68:Math.min(vw*.60,520);
+  var centerBlend=smoother(clamp(scrollY/(vh*.8),0,1));
+  var tx=lerp(faceX,vw/2,centerBlend);
+  var ty=lerp(faceY,vh*.50,centerBlend);
+  var tw=lerp(introW,followW,shrink);
   if(shrink>0&&!reduced){
-    tx+=Math.sin(prog*Math.PI*4)*vw*.05*shrink;
-    ty+=Math.sin(now*.0011)*8*shrink;
+    tx+=Math.sin(smoothProg*Math.PI*2)*vw*.012*shrink*centerBlend;
+    ty+=Math.sin(now*.0009)*4*shrink*centerBlend;
   }
-  var trot=reduced?.16:(prog*Math.PI*6+spinKick)*shrink;
+  var trot=reduced?.16:(smoothProg*Math.PI*6+spinKick)*shrink;
 
-  /* section visibility: hide behind dense content, return after */
-  var mid=scrollY+vh*.5,sec="home";
-  secIds.forEach(function(id,i){if(secTops[i]<=mid)sec=id;});
-  var top=1;
-  if(HIDE[sec])top=.04;else if(PARTIAL[sec]!==undefined)top=PARTIAL[sec];
+  /* R3 hide/show: visibility is a continuous blend across each
+     section boundary (over ~0.9 viewport), so the mask eases
+     behind dense content as it enters and returns as it leaves —
+     no pop when a section centre crosses the viewport. */
+  var mid=scrollY+vh*.5;
+  var secVal=function(id){return HIDE[id]?.04:(PARTIAL[id]!==undefined?PARTIAL[id]:1);};
+  var top=secVal(secIds[0]),prevTop=-Infinity;
+  for(var si=1;si<secIds.length;si++){
+    var bnd=secTops[si];
+    if(!(bnd>prevTop))continue;
+    prevTop=bnd;
+    top=lerp(top,secVal(secIds[si]),smoother((mid-(bnd-vh*.45))/(vh*.9)));
+  }
   if(frame%12===0)loop.menuOpen=!!document.querySelector(".menu.is-open,.detail.is-open");
   if(loop.menuOpen)top=0;
   if(shrink<1)top=1;
-  tw*=lerp(1,.7,(1-top)*shrink);
+  tw*=lerp(1,.78,(1-top)*shrink);
 
-  /* footer settle: glide into the footer stage and hand over */
+  /* R3 footer settle: longer glide (starts ~0.95 viewport out),
+     size matched to the footer twin (.80 of its box, was .86 — an
+     8% jump), rotation fully unwound to front by arrival, and one
+     shared crossfade window so the two masks never double up. */
   var f=0;
-  if(footerStageEl&&shrink>=1){
-    var r=footerStageEl.getBoundingClientRect();
-    var stageCY=r.top+r.height*.46;
-    f=smooth(1-Math.abs(stageCY-vh*.52)/(vh*.66));
+  if(footerDoc&&shrink>=1){
+    var stageCY=footerDoc.top-scrollY+footerDoc.height*.46;
+    /* R4: monotonic settle — once the stage centre reaches the
+       viewport centre the mask stays settled; scrolling on to the
+       very bottom no longer un-settles it into a ghost. */
+    f=smoother((vh*1.45-stageCY)/(vh*.95));
     if(f>0){
-      var modelW=footerModelEl?footerModelEl.getBoundingClientRect().width:340;
-      tx=lerp(tx,r.left+r.width/2,f);
+      tx=lerp(tx,footerDoc.left+footerDoc.width/2,f);
       ty=lerp(ty,stageCY,f);
-      tw=lerp(tw,modelW*.86,f);
-      trot=lerp(trot,Math.round(trot/(Math.PI*2))*Math.PI*2,f*.92);
+      tw=lerp(tw,footerDoc.modelW*.80,f);
+      trot=lerp(trot,Math.round(trot/(Math.PI*2))*Math.PI*2,smoother((f-.25)/.75));
       top=lerp(top,1,f);
     }
   }
-  var handOver=smooth((f-.68)/.32);
+  var handOver=smoother((f-.70)/.30);
+  settle=handOver;
   var targetOp=introStart===null?0:top*(1-handOver);
   if(fRenderer){
-    var fOp=smooth((f-.5)/.5);
-    if(Math.abs(fOp-lastFooterOp)>.01){fCanvas.style.opacity=fOp.toFixed(3);lastFooterOp=fOp;}
+    if(Math.abs(handOver-lastFooterOp)>.005){fCanvas.style.opacity=handOver.toFixed(3);lastFooterOp=handOver;}
   }
 
-  /* smooth everything */
-  var k=reduced?1:1-Math.exp(-dt*5.2);
-  var kRot=reduced?1:1-Math.exp(-dt*3.4);
-  cur.x=lerp(cur.x,tx,k);cur.y=lerp(cur.y,ty,k);cur.w=lerp(cur.w,tw,k);
-  cur.rot=lerp(cur.rot,trot,kRot);cur.op=lerp(cur.op,targetOp,k);
-  if(introStart!==null&&fly<1){cur.x=vw/2;cur.y=vh*.44;cur.w=introW;cur.op=1;}
+  /* R3 smoothing: position/rotation track tightly (smoothness
+     comes from the damped scroll), opacity eases slower so
+     hide/show and the footer hand-over breathe. */
+  var kPos=reduced?1:1-Math.exp(-dt*9);
+  var kW=reduced?1:1-Math.exp(-dt*7);
+  var kRot=reduced?1:1-Math.exp(-dt*8);
+  var kOp=reduced?1:1-Math.exp(-dt*3.4);
+  cur.x=lerp(cur.x,tx,kPos);cur.y=lerp(cur.y,ty,kPos);cur.w=lerp(cur.w,tw,kW);
+  cur.rot=lerp(cur.rot,trot,kRot);cur.op=lerp(cur.op,targetOp,kOp);
+  if(handOver>.98)cur.op=0; /* no ghost companion after hand-over / jump to bottom */
+  if(introStart!==null&&fly<1){cur.x=faceX;cur.y=faceY;cur.w=introW;cur.op=1;}
 
   canvas.style.opacity=cur.op.toFixed(3);
-  if((cur.op>.008||fly<1)&&(fly<1||frame%2===0)){
+  /* render every frame — alternate-frame rendering halved the
+     spin frame rate and read as judder. Adaptive guard only:
+     if frames run long (>34ms, weak/software GPU), skip alternate
+     renders so the page never blocks; 60fps devices unaffected. */
+  var slowFrame=dt>.034&&frame%2===0&&fly>=1;
+  if((cur.op>.008||fly<1)&&!slowFrame){
     var visH=2*9*Math.tan(20*Math.PI/180);
     var upp=visH/vh;
     mask.root.position.x=(cur.x-vw/2)*upp;
     mask.root.position.y=(vh/2-cur.y)*upp;
-    var s=cur.w*upp/4.9;
+    var s=cur.w*upp/4.9*introScale;
     mask.root.scale.setScalar(s);
-    mask.root.rotation.y=cur.rot+(reduced?0:mouseX*.22*shrink);
-    mask.root.rotation.x=reduced?0:Math.sin(prog*Math.PI*5)*.16*shrink;
-    mask.root.rotation.z=reduced?0:Math.sin(now*.0007)*.03*shrink;
+    mask.root.rotation.y=cur.rot+(reduced?0:mouseX*.22*shrink*(1-settle));
+    mask.root.rotation.x=reduced?0:Math.sin(smoothProg*Math.PI*4)*.10*shrink*(1-settle);
+    mask.root.rotation.z=reduced?0:Math.sin(now*.0007)*.03*shrink*(1-settle);
     renderer.render(stage.scene,stage.camera);
   }
 
-  /* footer mask: gentle turn, rings and gem alive when on screen */
-  if(fRenderer&&footerStageEl){
-    var fr=footerStageEl.getBoundingClientRect();
-    if(fr.bottom>0&&fr.top<vh&&frame%2===1){
+  /* footer mask: starts front-facing exactly where the companion
+     left it, then its gentle turn/rings fade in with the settle */
+  if(fRenderer&&footerDoc&&settle>.001){
+    var frTop=footerDoc.top-scrollY;
+    if(frTop+footerDoc.height>0&&frTop<vh&&!(dt>.034&&frame%2===1)){
       var tt=reduced?1200:now;
-      fMask.root.rotation.y=(reduced?.12:Math.sin(tt*.00042)*.3)+mouseX*.45;
-      fMask.root.rotation.x=reduced?0:Math.sin(tt*.0006)*.06;
-      fMask.root.position.y=reduced?0:Math.sin(tt*.001)*.07;
+      fMask.root.rotation.y=lerp(0,(reduced?.12:Math.sin(tt*.00042)*.3)+mouseX*.45,settle);
+      fMask.root.rotation.x=reduced?0:Math.sin(tt*.0006)*.06*settle;
+      fMask.root.position.y=reduced?0:Math.sin(tt*.001)*.07*settle;
       fMask.gem.rotation.y=tt*.0016;
-      fMask.glow.material.opacity=.26+(reduced?0:Math.sin(tt*.0014)*.05);
+      fMask.glow.material.opacity=lerp(.15,.26,settle)+(reduced?0:Math.sin(tt*.0014)*.05*settle);
       fMask.rings.forEach(function(ring,i){ring.rotation.z=tt*(i?-.00034:.00046);});
       fRenderer.render(fStage.scene,fStage.camera);
     }

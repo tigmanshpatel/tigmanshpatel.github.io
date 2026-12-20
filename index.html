@@ -4812,6 +4812,27 @@ body:has(.menu.is-open) .wa-float,body:has(.menu.is-open) .sound{display:none!im
 }
 @media print{.footer-stage{display:none!important}.site-footer{background:#fff}}
 </style>
+<style>
+/* ===== Full headshot: whole head and both shoulders, never cropped =====
+   The portrait box now matches the photo's own 954x1100 ratio and the
+   image fits inside it (contain, not cover), so nothing is sliced off
+   the sides. It also sits clear of the hero's bottom edge and the
+   bottom bar / cards, so the shoulders and chest are not cut off
+   at the bottom either — on desktop and on mobile. */
+.hero__portrait{
+  left:48%;right:auto;transform:translateX(-50%);
+  width:min(44vw,580px,66svh);height:auto;aspect-ratio:954/1100;
+  bottom:56px;overflow:visible;opacity:1}
+.hero__portrait img{
+  width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.wa-float img{height:auto;aspect-ratio:954/1100;object-fit:contain;object-position:center}
+@media (max-width:760px){
+  .hero__portrait{
+    left:50%;width:min(68vw,320px,40svh);
+    bottom:calc(288px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media print{.hero__portrait{width:min(420px,80vw);bottom:0}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>

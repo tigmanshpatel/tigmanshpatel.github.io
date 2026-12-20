@@ -1,1 +1,0 @@
-# tigmanshpatel.github.io

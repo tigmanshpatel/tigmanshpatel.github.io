@@ -6681,29 +6681,101 @@ img,video{filter:grayscale(1) contrast(1.16) brightness(.92) sepia(1) hue-rotate
     else window.scrollTo({ top: 0, behavior: (reduced || window.scrollY > innerHeight * 1.5) ? "auto" : "smooth" });
   });
 
-  /* ---- Ambient sound toggle (synth pad + equalizer bars) ---- */
+  /* ---- Dark demonic ambient: original WebAudio synthesis ----
+     No audio file, no copied track. A D-minor drone with a
+     tritone shadow, detuned saws breathing through a slow
+     lowpass LFO, sub pulse, filtered-noise wind and sparse
+     minor bells in a feedback delay. Starts on click-to-enter
+     or the sound toggle, low volume, long smooth fades. */
   var soundBtn = document.getElementById("soundBtn"), soundLabel = document.getElementById("soundLabel");
   var audioCtx = null, padNodes = null, soundOn = false;
-  soundBtn.addEventListener("click", function(){
+  function startAmbient(){
+    if (soundOn) return;
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
-    if (!soundOn) {
-      var gain = audioCtx.createGain(); gain.gain.value = 0;
-      gain.gain.linearRampToValueAtTime(0.035, audioCtx.currentTime + 1.2);
-      var filter = audioCtx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 520;
-      var oscs = [110, 164.81, 220].map(function(f){
-        var o = audioCtx.createOscillator(); o.type = "sine"; o.frequency.value = f; o.connect(filter); o.start(); return o;
-      });
-      filter.connect(gain); gain.connect(audioCtx.destination);
-      padNodes = { gain: gain, oscs: oscs }; soundOn = true;
-      soundLabel.textContent = "Sound On"; soundBtn.classList.add("is-on"); soundBtn.setAttribute("aria-pressed", "true");
-    } else {
-      padNodes.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + .6);
-      var nodes = padNodes; setTimeout(function(){ nodes.oscs.forEach(function(o){ o.stop(); }); }, 700);
-      padNodes = null; soundOn = false;
-      soundLabel.textContent = "Sound Off"; soundBtn.classList.remove("is-on"); soundBtn.setAttribute("aria-pressed", "false");
+    var t = audioCtx.currentTime, nodes = [], timers = [];
+    var master = audioCtx.createGain(); master.gain.value = 0;
+    master.gain.setValueAtTime(0, t);
+    master.gain.linearRampToValueAtTime(0.05, t + 2.8);
+    var comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -24; comp.ratio.value = 6;
+    master.connect(comp); comp.connect(audioCtx.destination);
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.value = 420; filter.Q.value = 4;
+    filter.connect(master);
+    var lfo = audioCtx.createOscillator(), lfoG = audioCtx.createGain();
+    lfo.frequency.value = 0.045; lfoG.gain.value = 190;
+    lfo.connect(lfoG); lfoG.connect(filter.frequency); lfo.start(); nodes.push(lfo);
+    /* drone: root, fifth, tritone shadow, octave — detuned pairs */
+    [[73.42,"sawtooth",.5],[73.42,"sawtooth",.5],[110,"triangle",.34],
+     [103.83,"sine",.22],[146.83,"sawtooth",.16],[36.71,"sine",.6]
+    ].forEach(function(cfg,i){
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = cfg[1]; o.frequency.value = cfg[0];
+      o.detune.value = i % 2 ? 7 : -7; g.gain.value = cfg[2];
+      o.connect(g); g.connect(filter); o.start(); nodes.push(o);
+    });
+    /* slow sub pulse, like a distant heartbeat */
+    var pulse = audioCtx.createOscillator(), pulseG = audioCtx.createGain(),
+        pulseLfo = audioCtx.createOscillator(), pulseDepth = audioCtx.createGain();
+    pulse.type = "sine"; pulse.frequency.value = 36.71; pulseG.gain.value = .12;
+    pulseLfo.frequency.value = 0.42; pulseDepth.gain.value = .1;
+    pulseLfo.connect(pulseDepth); pulseDepth.connect(pulseG.gain);
+    pulse.connect(pulseG); pulseG.connect(master);
+    pulse.start(); pulseLfo.start(); nodes.push(pulse, pulseLfo);
+    /* wind: looped filtered noise, swelling slowly */
+    var len = audioCtx.sampleRate * 3, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate),
+        ch = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++){ last = last * .97 + (Math.random() * 2 - 1) * .03; ch[i] = last * 3; }
+    var wind = audioCtx.createBufferSource(); wind.buffer = buf; wind.loop = true;
+    var windF = audioCtx.createBiquadFilter(); windF.type = "bandpass";
+    windF.frequency.value = 380; windF.Q.value = .6;
+    var windG = audioCtx.createGain(); windG.gain.value = .16;
+    var windLfo = audioCtx.createOscillator(), windDepth = audioCtx.createGain();
+    windLfo.frequency.value = 0.07; windDepth.gain.value = .09;
+    windLfo.connect(windDepth); windDepth.connect(windG.gain);
+    wind.connect(windF); windF.connect(windG); windG.connect(master);
+    wind.start(); windLfo.start(); nodes.push(wind, windLfo);
+    /* sparse minor bells through a feedback delay */
+    var delay = audioCtx.createDelay(2); delay.delayTime.value = .62;
+    var fb = audioCtx.createGain(); fb.gain.value = .42;
+    var wet = audioCtx.createGain(); wet.gain.value = .5;
+    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+    var scale = [293.66, 349.23, 440, 523.25, 311.13, 220];
+    function bell(){
+      if (!soundOn) return;
+      var f = scale[Math.floor(Math.random() * scale.length)],
+          o = audioCtx.createOscillator(), g = audioCtx.createGain(),
+          now = audioCtx.currentTime;
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(.14, now + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, now + 4.5);
+      o.connect(g); g.connect(master); g.connect(delay);
+      o.start(now); o.stop(now + 4.6);
+      timers.push(setTimeout(bell, 6500 + Math.random() * 6500));
     }
+    timers.push(setTimeout(bell, 2600));
+    padNodes = { gain: master, nodes: nodes, timers: timers }; soundOn = true;
+    soundLabel.textContent = "Sound On"; soundBtn.classList.add("is-on");
+    soundBtn.setAttribute("aria-pressed", "true");
+  }
+  function stopAmbient(){
+    if (!soundOn || !padNodes) return;
+    var nodes = padNodes; padNodes = null; soundOn = false;
+    nodes.timers.forEach(clearTimeout);
+    nodes.gain.gain.cancelScheduledValues(audioCtx.currentTime);
+    nodes.gain.gain.setValueAtTime(nodes.gain.gain.value, audioCtx.currentTime);
+    nodes.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.4);
+    setTimeout(function(){ nodes.nodes.forEach(function(o){ try { o.stop(); } catch(e){} }); }, 1500);
+    soundLabel.textContent = "Sound Off"; soundBtn.classList.remove("is-on");
+    soundBtn.setAttribute("aria-pressed", "false");
+  }
+  soundBtn.addEventListener("click", function(){
+    if (soundOn) stopAmbient(); else startAmbient();
   });
+  var loaderEl = document.querySelector(".loader");
+  if (loaderEl) loaderEl.addEventListener("click", function(){ startAmbient(); });
 
   /* ---- 3D hero: wireframe shapes + particle field, mouse + scroll reactive ---- */
   var canvas = document.getElementById("hero3d");
@@ -7119,16 +7191,15 @@ img,video{filter:grayscale(1) contrast(1.16) brightness(.92) sepia(1) hue-rotate
       var prevImg = prev.querySelector(".project__img");
       gsap.to(prevImg, { clipPath: dir > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)", duration: 0.7, ease: "power3.inOut", overwrite: true,
         onComplete: function(){ prev.classList.remove("is-active"); gsap.set(prevImg, { clipPath: "inset(0)" }); } });
-      gsap.to(prev.querySelectorAll(".num, h3, p, .project__view"), { yPercent: -dir * 50, opacity: 0, duration: 0.45, overwrite: true });
+      /* project text is owned by the masked word-reveal system
+         at the end of the page — no block tween here, it fought
+         the CSS row animation and popped */
       next.classList.add("is-active");
       gsap.fromTo(next.querySelector(".project__img"),
         { clipPath: dir > 0 ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)" },
         { clipPath: "inset(0)", duration: 1, delay: 0.15, ease: "power3.inOut", overwrite: true });
-      gsap.fromTo(next.querySelectorAll(".num, h3, p, .project__view"),
-        { yPercent: dir * 60, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.07, delay: 0.4, ease: "power3.out", overwrite: true });
       index.textContent = String(i + 1).padStart(2, "0");
-      gsap.fromTo(index, { yPercent: dir * 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", overwrite: true });
+      gsap.fromTo(index, { yPercent: dir * 100, opacity: 0, filter: "blur(8px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 1.05, ease: "expo.out", overwrite: true });
     } else {
       if (anim) {
         projects.forEach(function(p){
@@ -17223,6 +17294,178 @@ addEventListener("keydown",function(e){
     e.preventDefault();e.stopPropagation();exitToBelow();
   }
 },true);
+})();
+</script>
+<style id="work-text-reveal">
+/* My Work text — one animation owner. Before: a GSAP block tween,
+   a CSS row animation and the cursor glitch all transformed the
+   same text at once, with a 0.4s dead gap — that was the pop and
+   jitter. Now: masked word reveal (each word rises out of its own
+   overflow mask), staggered num -> title -> body -> tags -> link,
+   long expo-out transform/opacity/blur, lottery scramble on the
+   number + title settling left-to-right in step with the rise,
+   outgoing words exit through the mask the other way. Blur clears
+   over the same ~1s the image grain-blur decays, so text and
+   image settle together. */
+#work .project{transition:none}
+#work .project.is-active .project__text>*{animation:none!important}
+#work .project__text{transition:translate .65s cubic-bezier(.22,1,.36,1)}
+#work .wm{display:inline-block;overflow:hidden;vertical-align:top;
+ padding-bottom:.14em;margin-bottom:-.14em}
+#work .ww{display:inline-block;will-change:transform,opacity,filter}
+#work .ww.wt-pre{opacity:0;transform:translateY(115%)}
+#work .project__tags li{will-change:transform,opacity,filter}
+#work .project__tags li.wt-pre{opacity:0;transform:translateY(14px)}
+@media (prefers-reduced-motion:reduce){
+ #work .ww.wt-pre,#work .project__tags li.wt-pre{opacity:1;transform:none}
+ #work .project__text{transition:none}}
+@media print{#work .ww.wt-pre,#work .project__tags li.wt-pre{opacity:1;transform:none}}
+</style>
+<script>
+/* My Work masked word reveal + lottery scramble settle. */
+(function(){
+"use strict";
+var work=document.getElementById("work");if(!work)return;
+var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var projects=[].slice.call(work.querySelectorAll(".project"));
+if(!projects.length)return;
+var GLYPHS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$?!/<>+*XO";
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function split(el){
+ if(!el)return [];
+ var orig=el.textContent.replace(/\s+/g," ").trim();
+ el.setAttribute("aria-label",orig);
+ el.innerHTML=orig.split(" ").map(function(w){
+  return '<span class="wm" aria-hidden="true"><span class="ww wt-pre" data-w="'+
+   esc(w)+'">'+esc(w)+"</span></span>";}).join(" ");
+ return [].slice.call(el.querySelectorAll(".ww"));
+}
+var data=projects.map(function(p){
+ var tags=[].slice.call(p.querySelectorAll(".project__tags li"));
+ tags.forEach(function(li){li.classList.add("wt-pre");});
+ return {p:p,
+  num:split(p.querySelector(".num")),
+  title:split(p.querySelector("h3")),
+  body:split(p.querySelector(".project__text p")),
+  tags:tags,
+  view:split(p.querySelector(".project__view"))};
+});
+if(reduced){data.forEach(function(d){
+ [].concat(d.num,d.title,d.body,d.tags,d.view).forEach(function(el){
+  el.classList.remove("wt-pre");});});return;}
+var gen=0,current=-1,entered=false,scrRaf=null;
+function blurPx(){return document.body.classList.contains("perf-lite")?0:
+ (innerWidth<760?5:9);}
+function restore(d){
+ [].concat(d.num,d.title).forEach(function(el){
+  if(el.textContent!==el.dataset.w)el.textContent=el.dataset.w;
+  el.parentNode.style.width="";});
+}
+function settle(d,hide){
+ d.p.getAnimations({subtree:true}).forEach(function(a){a.cancel();});
+ restore(d);
+ [].concat(d.num,d.title,d.body,d.tags,d.view).forEach(function(el){
+  el.classList.toggle("wt-pre",!!hide);});
+}
+function scramble(words,g){
+ var t0=performance.now(),DUR=640;
+ words.forEach(function(el){
+  el.parentNode.style.width=el.parentNode.offsetWidth+"px";});
+ function frame(now){
+  if(g!==gen)return;
+  var t=Math.min(1,(now-t0)/DUR),done=true;
+  words.forEach(function(el,wi){
+   var orig=el.dataset.w,start=wi*.09,local=(t-start)/Math.max(.2,1-start);
+   if(local>=1){if(el.textContent!==orig)el.textContent=orig;return;}
+   done=false;
+   var lock=Math.floor(Math.max(0,local)*orig.length),out="";
+   for(var i=0;i<orig.length;i++){
+    var c=orig.charAt(i);
+    out+=(i<lock||!/[\w@]/.test(c))?c:
+     GLYPHS.charAt(Math.floor(Math.random()*GLYPHS.length));}
+   el.textContent=out;});
+  if(!done&&t<1)scrRaf=requestAnimationFrame(frame);
+  else words.forEach(function(el){
+   el.textContent=el.dataset.w;el.parentNode.style.width="";});
+ }
+ scrRaf=requestAnimationFrame(frame);
+}
+function playIn(d,dir,g,fast){
+ var B=blurPx(),dur=fast?620:980,k=fast?.55:1;
+ var groups=[
+  {els:d.num,base:0,step:34},
+  {els:d.title,base:80,step:46},
+  {els:d.body,base:80+d.title.length*46+50,step:16},
+  {els:d.tags,base:0,step:55,tag:true},
+  {els:d.view,base:0,step:30}];
+ groups[3].base=groups[2].base+d.body.length*16+40;
+ groups[4].base=groups[3].base+d.tags.length*55+30;
+ groups.forEach(function(gr){
+  gr.els.forEach(function(el,i){
+   el.classList.remove("wt-pre");
+   var from=gr.tag?
+    {transform:"translateY("+(16*dir)+"px)",opacity:"0",
+     filter:"blur("+(B*.6)+"px)"}:
+    {transform:"translateY("+(118*dir)+"%) rotate("+(1.6*dir)+"deg)",
+     opacity:"0",filter:"blur("+B+"px)"};
+   var a=el.animate([from,
+    {transform:"translateY(0) rotate(0deg)",opacity:"1",
+     filter:"blur(0px)"}],
+    {duration:dur,delay:(gr.base+i*gr.step)*k,
+     easing:"cubic-bezier(.22,1,.36,1)",fill:"both"});
+   a.onfinish=function(){if(g===gen)a.cancel();};
+  });});
+ scramble([].concat(d.num,d.title),g);
+}
+function playOut(d,dir,g){
+ var B=blurPx();
+ var els=[].concat(d.num,d.title,d.body,d.tags,d.view);
+ els.slice().reverse().forEach(function(el,i){
+  var tag=el.tagName==="LI",cs=getComputedStyle(el);
+  el.animate([
+   {transform:cs.transform==="none"?"translateY(0)":cs.transform,
+    opacity:cs.opacity,filter:cs.filter==="none"?"blur(0px)":cs.filter},
+   {transform:tag?"translateY("+(-14*dir)+"px)":
+     "translateY("+(-118*dir)+"%)",opacity:"0",
+    filter:"blur("+(B*.8)+"px)"}],
+   {duration:460,delay:i*11,easing:"cubic-bezier(.76,0,.24,1)",
+    fill:"both"});
+ });
+}
+function transition(next){
+ if(next===current)return;
+ var prev=current,dir=next>prev?1:-1,fast=Math.abs(next-prev)>1;
+ current=next;gen++;var g=gen;
+ if(scrRaf)cancelAnimationFrame(scrRaf);
+ data.forEach(function(d,i){
+  if(i!==next&&i!==prev)settle(d,true);});
+ if(prev>=0){
+  if(fast||!entered)settle(data[prev],true);
+  else{restore(data[prev]);playOut(data[prev],dir,g);}
+ }
+ settle(data[next],true);
+ if(entered)playIn(data[next],dir,g,fast);
+}
+var mo=new MutationObserver(function(){
+ var i=projects.findIndex(function(p){
+  return p.classList.contains("is-active");});
+ if(i>=0)transition(i);
+});
+projects.forEach(function(p){
+ mo.observe(p,{attributes:true,attributeFilter:["class"]});});
+var first=projects.findIndex(function(p){
+ return p.classList.contains("is-active");});
+transition(first>=0?first:0);
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(es){
+  es.forEach(function(en){
+   if(en.isIntersecting&&!entered){
+    entered=true;io.disconnect();
+    gen++;settle(data[current],true);
+    playIn(data[current],1,gen,false);}});
+ },{rootMargin:"-28% 0px -28% 0px"});
+ io.observe(work);
+}else{entered=true;playIn(data[current],1,++gen,false);}
 })();
 </script>
 </body>

@@ -18569,5 +18569,74 @@ html body #fall .fall__figure{width:min(270px,34vw)!important}
 @media print{html body #work,html body #work .work__pin,html body #fall{background:#fff!important}
  html body #work .work__backdrop{display:none!important}}
 </style>
+<style id="loop45-top5-again">
+/* Loop 45 — top-5 differences vs the reference videos, again.
+   Zoomed frames checked: hero mega is WHITE SERIF caps on a flat
+   saturated-red field, loader numeral is black serif, black scenes
+   carry thin bright-red construction X-lines, corner text is tiny,
+   journal cards float over a red wireframe floor. Recreated with
+   his own media/words; free similar fonts (Cormorant Garamond
+   serif + Pinyon Script + Inter Tight). Mask/portrait locks and
+   all JS (counter-zoom, work scrubber) untouched.
+   1) FONTS: loop 44 flipped the mega to a light grotesque — the
+      zoomed reference frame shows serif caps. Mega, section
+      titles, project titles and menu return to Cormorant serif
+      caps; body stays Inter Tight light.
+   2) HERO FIELD: flat saturated red, brightest centre-right,
+      black only as a bottom fade; mega white with a soft glow
+      crossing the figure like the reference.
+   3) CONSTRUCTION LINES: thin bright-red X-grid strengthened on
+      the black work/services scenes (was near-invisible).
+   4) CORNER MICRO-TEXT + EMBLEM: nav shrinks to tiny tracked
+      caps; top-left emblem glows pale like his mark.
+   5) JOURNAL + FLAME EDGES: journal becomes a red field with
+      staggered floating cards; flame separations gain a
+      white-hot glow and a slow horizontal drift. */
+body>.hero__mega .mega-a,body>.hero__mega .mega-c{
+ font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif!important;
+ font-weight:500!important;letter-spacing:.015em!important;
+ color:#ffffff!important;
+ text-shadow:0 0 36px rgba(255,130,95,.55),0 2px 22px rgba(90,0,0,.45)}
+html body h2,html body h3,
+html body .about__title,html body .blog__title,html body .contact__title,
+html body .certs__title,html body .lanes__title,html body .faq__title,
+html body .footer-name,html body #work .project__text h3,
+html body .menu__links a{
+ font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif!important;
+ font-weight:500!important;letter-spacing:.02em!important}
+html body .script,html body .work__title,html body .steps h3{
+ font-family:'Pinyon Script','Snell Roundhand',cursive!important}
+html body .hero{
+ background:radial-gradient(95% 80% at 62% 38%,#f21005 0%,#d90700 42%,#9c0400 72%,#3d0100 100%)!important}
+html body #work .work__pin::before,html body .services__pin::before{
+ opacity:.6!important;
+ background:linear-gradient(45deg,transparent 49.88%,rgba(248,16,5,.55) 50%,transparent 50.12%),linear-gradient(-45deg,transparent 49.88%,rgba(248,16,5,.55) 50%,transparent 50.12%)!important;
+ background-size:72vw 72vw!important;background-position:center!important}
+html body .topnav a{font-size:.68rem!important;letter-spacing:.2em!important;
+ text-transform:uppercase;opacity:.88}
+html body .emblem img{filter:brightness(2.4) saturate(.55)
+ drop-shadow(0 0 14px rgba(255,190,170,.75))!important}
+html body .blog{
+ background:linear-gradient(180deg,#050000 0%,#8f0400 26%,#c90700 58%,#5c0200 88%,#050000 100%)!important}
+html body .blog .post__frame{border:1px solid rgba(255,190,170,.5)!important;
+ box-shadow:0 34px 80px rgba(0,0,0,.65),0 0 34px rgba(248,16,5,.35)!important}
+@media (min-width:761px){
+ html body .blog__grid .post:nth-child(even){transform:translateY(38px)}}
+html body .manifesto__tear,html body .fall__tear,
+html body #work .work__pin::after{
+ filter:drop-shadow(0 -6px 20px rgba(255,170,110,.65))
+        drop-shadow(0 4px 16px rgba(248,16,5,.55));
+ background-size:124% 100%!important;
+ animation:loop44Flame 3.6s ease-in-out infinite alternate,
+           loop45Drift 11s ease-in-out infinite alternate!important}
+@keyframes loop45Drift{from{background-position-x:0%}to{background-position-x:100%}}
+@media (max-width:760px){
+ html body .topnav a{font-size:.6rem!important;letter-spacing:.14em!important}}
+@media (prefers-reduced-motion:reduce){
+ html body .manifesto__tear,html body .fall__tear,
+ html body #work .work__pin::after{animation:none!important;filter:none}}
+@media print{html body .hero,html body .blog{background:#fff!important}
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{color:#111!important;text-shadow:none}}
+</style>
 </body>
 </html>

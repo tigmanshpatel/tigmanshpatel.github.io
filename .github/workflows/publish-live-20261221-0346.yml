@@ -1,71 +1,37 @@
 name: Publish live-20261221-0346
-
-on:
-  workflow_dispatch:
-
+on: workflow_dispatch
 permissions:
   contents: write
-
 jobs:
   publish:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
-      - name: Download release asset
+      - name: Download and extract website
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p /tmp/release
+          set -euo pipefail
           gh release download live-20261221-0346 --pattern website.zip --dir /tmp/release
-          ls -lh /tmp/release
-      - name: Unzip to repository root
+          test -s /tmp/release/website.zip
+          rm -rf /tmp/website
+          mkdir -p /tmp/website
+          unzip -q /tmp/release/website.zip -d /tmp/website
+          test -s /tmp/website/index.html
+          # Replace repository root while preserving GitHub metadata.
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -a /tmp/website/. .
+          rm -f .github/workflows/publish-live-20261221-0346.yml
+      - name: Commit published website
         run: |
-          rm -rf /tmp/site
-          mkdir -p /tmp/site
-          unzip -q /tmp/release/website.zip -d /tmp/site
-          echo "ZIP contents:"
-          find /tmp/site -maxdepth 2 -type f | head -100
-          if [ ! -f /tmp/site/index.html ]; then
-            top_count=$(find /tmp/site -mindepth 1 -maxdepth 1 -type d | wc -l)
-            if [ "$top_count" = "1" ]; then
-              top_dir=$(find /tmp/site -mindepth 1 -maxdepth 1 -type d)
-              if [ -f "$top_dir/index.html" ]; then
-                echo "Using top-level folder: $top_dir"
-                rm -rf /tmp/site-root
-                mv "$top_dir" /tmp/site-root
-                rm -rf /tmp/site
-                mv /tmp/site-root /tmp/site
-              fi
-            fi
-          fi
-          test -f /tmp/site/index.html
-          echo "Final root:"
-          find /tmp/site -maxdepth 2 -type f | head -100
-      - name: Replace repository root
-        run: |
-          rm -rf /tmp/preserve
-          mkdir -p /tmp/preserve
-          cp -a .github /tmp/preserve/
-          cp -a index.html /tmp/preserve/ 2>/dev/null || true
-          find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
-          cp -a /tmp/site/. ./
-          rm -rf .github
-          mv /tmp/preserve/.github .github
-          if [ -f /tmp/preserve/index.html ]; then
-            mv /tmp/preserve/index.html index.html
-          fi
-          echo "Repository root:"
-          find . -maxdepth 2 -type f | head -100
-      - name: Commit and push
-        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No changes to publish."
+            echo "No changes to publish"
             exit 0
           fi
           git commit -m "Publish live-20261221-0346"

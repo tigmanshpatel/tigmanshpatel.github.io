@@ -4823,7 +4823,7 @@ body:has(.menu.is-open) .wa-float,body:has(.menu.is-open) .sound{display:none!im
   left:48%;right:auto;transform:translateX(-50%);
   /* R4: dominant portrait scale like the reference — ~24% larger,
      still whole head + both shoulders inside the hero */
-  width:min(54vw,720px,80svh);height:auto;aspect-ratio:954/1100;
+  width:min(57vw,760px,84svh);height:auto;aspect-ratio:954/1100; /* R9 dominant scale kept */
   bottom:20px;overflow:visible;opacity:1}
 .hero__portrait img{
   width:100%;height:100%;object-fit:contain;object-position:center bottom}
@@ -8921,13 +8921,13 @@ function measure(){
 function place(el,a,r){
   var depth=(Math.cos(a)+1)/2; /* 1 = front of the mask, 0 = behind */
   var x=Math.sin(a)*Rx*r, y=Math.cos(a)*Ry*r;
-  var s=0.7+depth*0.42;
+  var s=0.62+depth*0.5;
   el.style.transform="translate(-50%,-50%) translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+s.toFixed(3)+") rotate("+(Math.sin(a)*-5).toFixed(2)+"deg)";
-  el.style.opacity=(0.26+depth*0.74).toFixed(3);
+  el.style.opacity=(0.14+depth*0.86).toFixed(3); /* R9 back words truly slip behind */
   el.style.zIndex=depth>0.5?"4":"1";
 }
 function render(t){
-  var base=reduced?0.5:t*0.00026;
+  var base=reduced?0.5:t*0.00044; /* R9 ~14s revolution, like his footer ring */
   words.forEach(function(el,i){ place(el,base+i*(Math.PI*2/words.length),1); });
   sparks.forEach(function(el,i){ place(el,-base*1.35+i*(Math.PI*2/sparks.length)+0.4,parseFloat(el.getAttribute("data-r"))||0.7); });
 }
@@ -8978,20 +8978,26 @@ function glowTexture(){
 var GLOW=glowTexture();
 
 function buildMask(withRings){
-  var black=new THREE.MeshStandardMaterial({color:0x06060a,metalness:.18,roughness:.48,
-    emissive:0x030208,emissiveIntensity:.18,envMapIntensity:.16,side:THREE.DoubleSide});
-  var accent=new THREE.MeshStandardMaterial({color:0x0b0b12,metalness:.3,roughness:.4,
-    emissive:0x0d0726,emissiveIntensity:.26,envMapIntensity:.24,side:THREE.DoubleSide});
+  var black=new THREE.MeshPhysicalMaterial({color:0x010102,metalness:0,roughness:.92,specularIntensity:0,
+    emissive:0x05030f,emissiveIntensity:.25,envMapIntensity:0,side:THREE.DoubleSide});
+  var accent=new THREE.MeshPhysicalMaterial({color:0x030308,metalness:0,roughness:.85,specularIntensity:.12,
+    emissive:0x120a2e,emissiveIntensity:.3,envMapIntensity:0,side:THREE.DoubleSide});
   var gemMat=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.35,roughness:.15,
     emissive:0x8b8fe0,emissiveIntensity:1.7});
 
-  function leaf(len,wid,mat){
+  function leaf(len,wid,mat,slit){
     var s=new THREE.Shape();
     s.moveTo(0,0);
     s.quadraticCurveTo(wid,len*.42,0,len);
     s.quadraticCurveTo(-wid,len*.42,0,0);
-    var g=new THREE.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelThickness:.025,
-      bevelSize:.025,bevelSegments:1,curveSegments:12});
+    if(slit){
+      /* open lace slit down the feather, like the reference wings */
+      var h=new THREE.Path();
+      h.absellipse(0,len*.48,wid*.40,len*.40,0,Math.PI*2,true);
+      s.holes.push(h);
+    }
+    var g=new THREE.ExtrudeGeometry(s,{depth:.035,bevelEnabled:true,bevelThickness:.008,
+      bevelSize:.006,bevelSegments:1,curveSegments:12});
     return new THREE.Mesh(g,mat||black);
   }
   function curl(r,tube,arc,mat){
@@ -9018,18 +9024,38 @@ function buildMask(withRings){
     sh.bezierCurveTo(.20,-1.13,.07,-1.20,0,-1.30);
     sh.quadraticCurveTo(.05,-.20,0,.80);
     var eye=new THREE.Path();
-    eye.moveTo(.34,.00);
-    eye.quadraticCurveTo(.82,.40,1.36,.10);
-    eye.quadraticCurveTo(.88,-.28,.34,.00);
+    eye.moveTo(.30,-.02);
+    eye.quadraticCurveTo(.82,.50,1.42,.12);
+    eye.quadraticCurveTo(.88,-.36,.30,-.02);
     sh.holes.push(eye);
-    [[.34,.60,.05],[.66,.72,.04],[1.00,.62,.045],[.50,.40,.032],[.98,.40,.03],
-     [1.46,.28,.032],[1.48,-.24,.04],[1.20,-.56,.05],[.84,-.70,.035],[.48,-.54,.03],
-     [.24,-.82,.026],[1.34,-.78,.032],[.78,.84,.03],[1.24,.50,.028],[.30,-.30,.026],
-     [1.58,-.52,.03]].forEach(function(h){
-      var p=new THREE.Path();p.absarc(h[0],h[1],h[2],0,Math.PI*2,true);sh.holes.push(p);
+    /* R8 open lacework: a grid of pointed-petal openings, every one
+       strictly inside the shell outline with thin bridges between
+       neighbours — the R7 single giant holes crossed the shell edge
+       and triangulation filled them back in. Forehead, eye-cheek,
+       central nose band and the outer wing side are all opened, so
+       what remains is interconnected filigree, like the reference.
+       [cx,cy,rx,ry,tilt] */
+    [[.30,.79,.105,.11,.18],[.58,.83,.115,.12,.06],[.88,.81,.115,.11,-.06],[1.16,.71,.095,.095,-.22],
+     [.24,.51,.095,.10,.22],[.52,.55,.115,.11,.05],[.84,.53,.115,.10,-.08],[1.14,.45,.085,.085,-.28],
+     [.34,-.47,.105,.105,-.15],[.64,-.51,.115,.115,-.04],[.96,-.51,.115,.105,.06],[1.26,-.45,.095,.095,.20],
+     [.30,-.79,.095,.095,-.12],[.60,-.80,.105,.095,0],[.92,-.80,.105,.09,.08],[1.22,-.74,.095,.09,.22],
+     [.13,.18,.06,.135,.10],[.12,-.22,.055,.125,.04],[.13,-.58,.06,.115,-.04],
+     [1.52,.28,.07,.155,-.30],[1.56,-.18,.07,.165,-.18],[1.48,-.58,.065,.125,.05]]
+    .forEach(function(h){
+      var p=new THREE.Path(),cos=Math.cos(h[4]),sin=Math.sin(h[4]);
+      for(var k=0;k<=28;k++){
+        var a=k/28*Math.PI*2;
+        /* teardrop: narrow pointed top, fuller base */
+        var lx=h[2]*Math.sin(a)*(1-.42*Math.max(0,Math.cos(a)));
+        var ly=h[3]*Math.cos(a);
+        var px=h[0]+lx*cos-ly*sin,py=h[1]+lx*sin+ly*cos;
+        if(k===0)p.moveTo(px,py);else p.lineTo(px,py);
+      }
+      sh.holes.push(p);
     });
-    var shellGeo=new THREE.ExtrudeGeometry(sh,{depth:.20,bevelEnabled:true,bevelThickness:.05,
-      bevelSize:.05,bevelSegments:2,curveSegments:20});
+    /* slim bevel so it no longer swallows the lace openings */
+    var shellGeo=new THREE.ExtrudeGeometry(sh,{depth:.13,bevelEnabled:true,bevelThickness:.015,
+      bevelSize:.01,bevelSegments:2,curveSegments:20});
     /* bend the shell around an invisible face */
     var pos=shellGeo.attributes.position;
     for(var i=0;i<pos.count;i++){
@@ -9042,7 +9068,8 @@ function buildMask(withRings){
     /* winged feather fan sweeping up the outer side */
     var fan=[[.84,2.02],[.62,2.22],[.40,2.34],[.16,2.30],[-.08,2.12],[-.32,1.86],[-.56,1.54],[-.78,1.18]];
     fan.forEach(function(f,i){
-      var feather=leaf(f[1],.27,i%3===2?accent:black);
+      /* narrower, slit feathers: open gaps in the winged sides */
+      var feather=leaf(f[1],.135,i%3===2?accent:black,true);
       feather.position.set(1.46,.02,-.04-i*.018);
       feather.rotation.z=-f[0];
       feather.rotation.y=.18;
@@ -9050,33 +9077,33 @@ function buildMask(withRings){
     });
     /* smaller feathers sweeping down the jaw */
     [[2.42,1.02],[2.68,.88],[2.92,.70]].forEach(function(f,i){
-      var feather=leaf(f[1],.17,i===1?accent:black);
+      var feather=leaf(f[1],.09,i===1?accent:black,true);
       feather.position.set(1.42,-.30,-.08-i*.02);
       feather.rotation.z=-f[0];
       half.add(feather);
     });
 
     /* crescent horn above the brow */
-    var horn=curl(.60,.088,4.25,black);
+    var horn=curl(.60,.052,4.25,black);
     horn.position.set(.74,1.52,.14);horn.rotation.z=2.55;horn.rotation.y=-.15;
     half.add(horn);
-    var horn2=curl(.45,.052,4.0,accent);
+    var horn2=curl(.45,.028,4.0,accent);
     horn2.position.set(.74,1.52,.22);horn2.rotation.z=2.62;horn2.rotation.y=-.15;
     half.add(horn2);
-    var hornTip=spike(.44,.062,black);
+    var hornTip=spike(.44,.04,black);
     hornTip.position.set(.26,1.82,.12);hornTip.rotation.z=.68;
     half.add(hornTip);
 
     /* crown spikes along the brow */
     [[.14,.94,.46],[.42,1.02,.42],[.72,1.04,.36],[1.02,.97,.30],[1.30,.82,.24]].forEach(function(s){
-      var sp=spike(s[2],.068,black);
+      var sp=spike(s[2],.04,black);
       sp.position.set(s[0],s[1]+s[2]/2-.04,.10);
       sp.rotation.z=-s[0]*.22;
       half.add(sp);
     });
 
     /* almond eye rim + faint violet glow inside the socket */
-    var rim=curl(.43,.075,Math.PI*2,black);
+    var rim=curl(.43,.04,Math.PI*2,black);
     rim.scale.set(1.24,.62,1);rim.position.set(.85,.05,.36);rim.rotation.z=-.07;
     half.add(rim);
     var eyeGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.5),
@@ -9091,26 +9118,36 @@ function buildMask(withRings){
      [.34,.78,.10,4.4,2.6],[1.02,.66,.11,4.6,5.2],[.42,-.66,.10,4.5,3.9],[1.52,-.78,.10,4.3,.8],
      [.86,-.28,.09,4.2,1.8],[1.34,.62,.09,4.4,4.4]]
     .forEach(function(c,i){
-      var cu=curl(c[2],.040,c[3],i%3===2?accent:black);
+      var cu=curl(c[2],.015,c[3],i%3===2?accent:black);
       cu.position.set(c[0],c[1],.42);cu.rotation.z=c[4];
       half.add(cu);
     });
-    half.add(tube([[.06,.66,.42],[.55,.86,.42],[1.10,.80,.36],[1.52,.48,.26]],.048,black));
-    half.add(tube([[.16,-.42,.42],[.62,-.34,.44],[1.12,-.44,.36],[1.50,-.72,.24]],.044,black));
-    half.add(tube([[.30,.30,.42],[.80,.44,.42],[1.30,.34,.32]],.038,black));
-    half.add(tube([[.10,.10,.42],[.48,.24,.44],[.92,.20,.40],[1.42,.02,.30]],.034,accent));
-    half.add(tube([[.24,-.88,.40],[.72,-.98,.40],[1.22,-.90,.32],[1.56,-.56,.24]],.036,black));
-    /* lace leaf lattice across brow and cheek */
-    [[.36,.52,.5],[.66,.60,.25],[.96,.56,-.1],[1.26,.44,-.45],
-     [.52,-.56,2.6],[.86,-.66,2.9],[1.18,-.60,3.2]].forEach(function(l,i){
-      var lf=leaf(.34,.11,i%2?accent:black);
-      lf.position.set(l[0],l[1],.40);lf.rotation.z=l[2];
-      half.add(lf);
+    half.add(tube([[.06,.66,.42],[.55,.86,.42],[1.10,.80,.36],[1.52,.48,.26]],.018,black));
+    half.add(tube([[.16,-.42,.42],[.62,-.34,.44],[1.12,-.44,.36],[1.50,-.72,.24]],.017,black));
+    half.add(tube([[.30,.30,.42],[.80,.44,.42],[1.30,.34,.32]],.015,black));
+    half.add(tube([[.10,.10,.42],[.48,.24,.44],[.92,.20,.40],[1.42,.02,.30]],.017,accent));
+    half.add(tube([[.24,-.88,.40],[.72,-.98,.40],[1.22,-.90,.32],[1.56,-.56,.24]],.014,black));
+    /* R8 lace struts: thin diagonals interconnecting the petal
+       openings across forehead, cheek, central band and wing side */
+    half.add(tube([[.18,.40,.42],[.44,.64,.44],[.72,.92,.40]],.016,black));
+    half.add(tube([[.58,.40,.42],[.86,.62,.44],[1.14,.84,.36]],.016,black));
+    half.add(tube([[1.00,.38,.40],[1.24,.56,.36],[1.44,.72,.28]],.014,black));
+    half.add(tube([[.16,.88,.42],[.52,.68,.44],[.92,.88,.38],[1.30,.62,.30]],.013,accent));
+    half.add(tube([[.24,-.34,.42],[.50,-.58,.44],[.80,-.84,.40]],.016,black));
+    half.add(tube([[.70,-.34,.42],[.98,-.56,.42],[1.28,-.76,.32]],.016,black));
+    half.add(tube([[.20,-.66,.42],[.66,-.50,.44],[1.18,-.42,.36],[1.50,-.56,.26]],.014,accent));
+    half.add(tube([[.06,.34,.42],[.10,.02,.44],[.08,-.36,.44],[.12,-.74,.40]],.014,black));
+    half.add(tube([[1.40,.44,.30],[1.52,.08,.26],[1.48,-.34,.24],[1.38,-.70,.22]],.013,black));
+    /* small scroll curls sitting inside forehead + cheek openings */
+    [[.58,.82],[.88,.54],[.64,-.52],[.96,-.80],[.13,-.22]].forEach(function(c,i){
+      var cu=curl(.062,.012,4.6,i%2?accent:black);
+      cu.position.set(c[0],c[1],.42);cu.rotation.z=i*1.3;
+      half.add(cu);
     });
 
     /* filigree studs along the brow sweep */
     for(var d=0;d<6;d++){
-      var stud=new THREE.Mesh(new THREE.SphereGeometry(.05,10,10),black);
+      var stud=new THREE.Mesh(new THREE.SphereGeometry(.026,10,10),black);
       var a=d/5;
       stud.position.set(.14+a*1.34,.74+Math.sin(a*Math.PI)*.14-a*.20,.42);
       half.add(stud);
@@ -9125,20 +9162,20 @@ function buildMask(withRings){
 
   /* center crest + pointed nose: appears as the halves join */
   var crest=new THREE.Group();
-  var nose=new THREE.Mesh(new THREE.ConeGeometry(.21,1.62,4),black);
+  var nose=new THREE.Mesh(new THREE.ConeGeometry(.125,1.62,4),black);
   nose.rotation.x=Math.PI;nose.rotation.y=Math.PI/4;
   nose.scale.set(1,1,.6);nose.position.set(0,-.74,.32);
   crest.add(nose);
-  var diamond=leaf(.62,.20,accent);
+  var diamond=leaf(.58,.13,accent,true);
   diamond.position.set(0,.18,.30);
   crest.add(diamond);
-  var diamond2=leaf(.44,.14,black);
+  var diamond2=leaf(.40,.09,black,true);
   diamond2.rotation.z=Math.PI;diamond2.position.set(0,.34,.30);
   crest.add(diamond2);
-  var gem=new THREE.Mesh(new THREE.OctahedronGeometry(.15),gemMat);
+  var gem=new THREE.Mesh(new THREE.OctahedronGeometry(.11),gemMat);
   gem.position.set(0,.92,.34);
   crest.add(gem);
-  var crownSpike=spike(.52,.06,black);
+  var crownSpike=spike(.52,.038,black);
   crownSpike.position.set(0,1.24,.14);
   crest.add(crownSpike);
   root.add(crest);
@@ -9165,12 +9202,12 @@ function makeScene(camZ,fov){
   var scene=new THREE.Scene();
   var camera=new THREE.PerspectiveCamera(fov,1,.1,60);
   camera.position.z=camZ;
-  scene.add(new THREE.AmbientLight(0xd8daff,.62));
-  var key=new THREE.PointLight(0xffffff,3.4,60);key.position.set(3.5,3.5,7);scene.add(key);
-  var fill=new THREE.PointLight(0xf2f2ff,1.5,60);fill.position.set(0,.5,8);scene.add(fill);
-  var rimL=new THREE.PointLight(0x8b8fe0,1.7,60);rimL.position.set(-6,2.5,3);scene.add(rimL);
-  var rimR=new THREE.PointLight(0x6d5cff,1.5,60);rimR.position.set(6,-2.5,4);scene.add(rimR);
-  var under=new THREE.PointLight(0x565AA6,.9,60);under.position.set(0,-5,5);scene.add(under);
+  scene.add(new THREE.AmbientLight(0xd8daff,.14));
+  var key=new THREE.PointLight(0xffffff,.95,60);key.position.set(3.5,3.5,7);scene.add(key);
+  var fill=new THREE.PointLight(0xf2f2ff,.32,60);fill.position.set(0,.5,8);scene.add(fill);
+  var rimL=new THREE.PointLight(0x8b8fe0,1.05,60);rimL.position.set(-6,2.5,3);scene.add(rimL);
+  var rimR=new THREE.PointLight(0x6d5cff,.95,60);rimR.position.set(6,-2.5,4);scene.add(rimR);
+  var under=new THREE.PointLight(0x565AA6,.45,60);under.position.set(0,-5,5);scene.add(under);
   try{
     if(THREE.RoomEnvironment&&THREE.PMREMGenerator){
       if(!makeScene.env){
@@ -9214,8 +9251,12 @@ var footerStageEl=document.querySelector(".footer-stage");
 var footerModelEl=document.querySelector(".footer-model");
 
 /* sections where the mask slips behind the content */
-var HIDE={services:1,work:1,archive:1,legal:1,faq:1,contact:1};
-var PARTIAL={home:1,start:.16,publishing:.45,community:.45};
+var HIDE={services:.14,work:0,archive:0,legal:0,faq:0,contact:0};
+/* R5 hide/show: only the open scenes (hero, fall) keep the mask
+   present; every text-dense section dims it right down or hides
+   it fully, like the reference companion slipping behind content. */
+var PARTIAL={home:1,start:.14,about:.16,fall:.78,process:.18,testimonials:.16,
+  blog:.2,publishing:.22,community:.22}; /* R9 slips behind, no ghost over text */
 var secIds=["home","start","about","services","fall","work","process","testimonials",
   "archive","blog","publishing","community","legal","faq","contact"];
 var secTops=[];
@@ -9228,9 +9269,18 @@ function measureSections(){
     var el=document.getElementById(id);
     return el?el.getBoundingClientRect().top+scrollY:Infinity;
   });
-  if(portraitEl){
-    var pr=portraitEl.getBoundingClientRect();
-    if(pr.width>40)faceDoc={x:pr.left+pr.width*.531,y:pr.top+scrollY+pr.height*.375,w:pr.width};
+  if(portraitEl&&portraitEl.offsetWidth>40){
+    /* R5 handoff: measure layout geometry, not the animated rect.
+       At experience:start the portrait is mid-rise (translateY(60px)
+       scale(1.04), delay .1s), so getBoundingClientRect baked that
+       offset into the face target and the mask joined ~60px low,
+       then jumped when the periodic re-measure landed. offset*
+       ignores transforms: layout left is the 48%/50% anchor point,
+       visual centre sits on it via translateX(-50%). */
+    var pw=portraitEl.offsetWidth,ph=portraitEl.offsetHeight;
+    var pl=0,pt=0,node=portraitEl;
+    while(node){pl+=node.offsetLeft;pt+=node.offsetTop;node=node.offsetParent;}
+    faceDoc={x:pl+pw*.031,y:pt+ph*.368,w:pw};
   }
   if(footerStageEl){
     var fr=footerStageEl.getBoundingClientRect();
@@ -9290,72 +9340,102 @@ function loop(now){
   smoothProg=lerp(smoothProg,prog,reduced?1:1-Math.exp(-dt*9));
   if(Math.abs(smoothProg-prog)<.00001)smoothProg=prog;
   var vel=(scrollY-lastY)/Math.max(dt,.001);lastY=scrollY;
-  var kickTarget=reduced?0:clamp(vel*.00032,-.5,.5);
+  /* R5 spin: kick leans with the new turn direction (see trot) */
+  var kickTarget=reduced?0:clamp(-vel*.0003,-.45,.45);
   spinKick=lerp(spinKick,kickTarget,1-Math.exp(-dt*5));
 
-  /* R3 intro: halves start as the loader wipe lifts (160ms in),
-     fly 1500ms on one shared in-out curve — offset, turn and arc
-     all ease together, meet without crossing, hold joined ~640ms,
-     then shrink over 1250ms. No linear rotation, no bounce-back. */
-  var fly=0,shrink=0;
+  /* R5 loader-to-hero handoff, one timeline: loader wipe lifts
+     over ~900ms revealing the hero bottom-up; halves launch at
+     120ms (over the moving loader, as asked), fly 1250ms and join
+     at ~1370ms — just as the portrait rise (100ms delay + 1400ms)
+     settles, so mask and face arrive together. Brief joined hold,
+     then the companion is scroll-owned; no timed shrink any more. */
+  var fly=0,shrink=0,introT=0;
   if(introStart!==null){
-    var t=now-introStart;
-    fly=reduced?1:clamp((t-160)/1500,0,1);
-    shrink=reduced?1:smoother((t-2300)/1250);
+    introT=now-introStart;
+    /* R9: launch at 60ms WITH the loader wipe (halves fly across
+       the moving loading screen, like his), snap-join at ~1210ms
+       as the portrait settles; brief hold, then scroll-owned */
+    fly=reduced?1:clamp((introT-60)/1150,0,1);
+    shrink=reduced?1:smoother((introT-1650)/750);
     if(fly>=1&&flash===0&&!reduced)flash=1;
     if(shrink>=1)document.body.classList.remove("mask-intro");
   }
   flash*=Math.pow(.06,dt);
-  var flyE=reduced?1:easeInOut(fly);
-  var offset=(1-flyE)*8;
+  /* R9 ease-out snap: fast entry, decelerating join (easeInOut
+     hesitated mid-flight); tiny overshoot past centre then settle */
+  var flyE=reduced?1:1-Math.pow(1-fly,4);
+  var overshoot=reduced?0:Math.sin(clamp((fly-.82)/.18,0,1)*Math.PI)*.09;
+  var offset=(1-flyE)*9.6-overshoot; /* halves start truly offscreen */
   mask.left.position.x=-offset;mask.right.position.x=offset;
-  var arc=reduced?0:Math.sin(flyE*Math.PI)*.16;
+  var arc=reduced?0:Math.sin(flyE*Math.PI)*.52; /* R9 higher swoop arc */
   mask.left.position.y=arc;mask.right.position.y=arc;
-  mask.left.rotation.y=-(1-flyE)*.95;mask.right.rotation.y=(1-flyE)*.95;
+  mask.left.rotation.y=-(1-flyE)*1.35;mask.right.rotation.y=(1-flyE)*1.35; /* R9 edge-on entry */
+  mask.left.rotation.x=mask.right.rotation.x=reduced?0:-(1-flyE)*.22;
   /* halves arrive slightly large and settle onto the face as they join */
-  introScale=reduced?1:(1.28-.28*flyE)+(fly>=1?Math.sin(clamp((now-introStart-1660)/520,0,1)*Math.PI)*.018:0);
+  introScale=reduced?1:(1.26-.26*flyE)+(fly>=1?Math.sin(clamp((introT-1210)/560,0,1)*Math.PI)*.035:0);
   var crestS=reduced?1:smooth((flyE-.62)/.38);
   mask.crest.scale.setScalar(Math.max(.001,crestS));
   mask.glow.material.opacity=.15+.13*crestS+flash*.35+(reduced?0:Math.sin(now*.0016)*.03);
   mask.gem.rotation.y=now*.0018;
 
   /* where the mask wants to be.
-     R4 face fit: the joined mask is sized to the headshot itself
-     (shell ≈ head width, wings just past it) and centred on the
-     eyes — on mobile too, where viewport sizing made it oversized
-     and low. It stays on the face until scrolling carries it to
-     the viewport centre, where it then follows and spins. */
+     R5 hero composition: the joined mask RESTS at face scale —
+     wings past the hairline, shell covering the face — for as
+     long as the hero is on screen. Before, a timed shrink cut it
+     to companion size (262px) while still on the enlarged
+     headshot, so it read as a small sticker on the face. Size now
+     blends face-scale -> companion only as scroll carries it to
+     the viewport centre. Same portrait ratio on mobile, where it
+     already read right. */
   var followW=vw<760?Math.min(vw*.40,168):Math.min(vw*.19,262);
   var faceX=faceDoc?faceDoc.x:vw/2;
-  var faceY=faceDoc?faceDoc.y-scrollY:vh*.44;
-  var introW=faceDoc?faceDoc.w*.68:Math.min(vw*.60,520);
   var centerBlend=smoother(clamp(scrollY/(vh*.8),0,1));
+  /* ride the portrait rise: face starts 60px low, scale 1.04,
+     easing out over 100ms..1500ms — mask target follows it up */
+  var riseP=reduced?1:1-Math.pow(1-clamp((introT-100)/1400,0,1),3);
+  var faceY=(faceDoc?faceDoc.y-scrollY:vh*.44)+(reduced?0:(1-riseP)*60*(1-centerBlend));
+  var heroW=faceDoc?faceDoc.w*(vw<760?.54:.56):Math.min(vw*.60,520);
+  var introW=heroW*(reduced?1:1.1-.1*flyE)*(1+(1-riseP)*.04);
   var tx=lerp(faceX,vw/2,centerBlend);
-  var ty=lerp(faceY,vh*.50,centerBlend);
-  var tw=lerp(introW,followW,shrink);
+  var ty=lerp(faceY,vh*.49,centerBlend);
+  var tw=lerp(lerp(introW,heroW,shrink),followW,centerBlend);
   if(shrink>0&&!reduced){
     tx+=Math.sin(smoothProg*Math.PI*2)*vw*.012*shrink*centerBlend;
-    ty+=Math.sin(now*.0009)*4*shrink*centerBlend;
+    /* R6 idle float: gentle bob even while resting on the face */
+    ty+=Math.sin(now*.0009)*(2.5+3.5*centerBlend)*shrink;
   }
-  var trot=reduced?.16:(smoothProg*Math.PI*6+spinKick)*shrink;
+  /* R5 spin direction/speed: one full turn per ~2.6 viewports of
+     scroll (was 3 turns spread over the whole page, so it barely
+     turned between sections), turning INTO the scroll — scrolling
+     down rolls the mask's right wing toward the viewer, up
+     reverses it. Tied to scroll distance, damped via smoothProg's
+     sibling: use a damped scrollY so direction flips stay smooth,
+     and unwind to front as the hero returns (centerBlend -> 0). */
+  if(loop.smoothY===undefined)loop.smoothY=scrollY;
+  loop.smoothY=lerp(loop.smoothY,scrollY,reduced?1:1-Math.exp(-dt*9));
+  if(Math.abs(loop.smoothY-scrollY)<.5)loop.smoothY=scrollY;
+  var spinAngle=-(loop.smoothY/(vh*2.2))*Math.PI*2; /* R9 one turn per 2.2 viewports */
+  var trot=reduced?.16:(spinAngle+spinKick)*centerBlend*shrink;
 
-  /* R3 hide/show: visibility is a continuous blend across each
-     section boundary (over ~0.9 viewport), so the mask eases
-     behind dense content as it enters and returns as it leaves —
-     no pop when a section centre crosses the viewport. */
+  /* R5 hide/show: continuous blend across each section boundary,
+     tightened to ~0.55 viewport (was 0.9, which left a ghost mask
+     hanging over dense sections long after they arrived), and
+     hidden states shrink further so it reads as slipping behind
+     the content, not just fading in place. */
   var mid=scrollY+vh*.5;
-  var secVal=function(id){return HIDE[id]?.04:(PARTIAL[id]!==undefined?PARTIAL[id]:1);};
+  var secVal=function(id){return HIDE[id]!==undefined?HIDE[id]:(PARTIAL[id]!==undefined?PARTIAL[id]:1);};
   var top=secVal(secIds[0]),prevTop=-Infinity;
   for(var si=1;si<secIds.length;si++){
     var bnd=secTops[si];
     if(!(bnd>prevTop))continue;
     prevTop=bnd;
-    top=lerp(top,secVal(secIds[si]),smoother((mid-(bnd-vh*.45))/(vh*.9)));
+    top=lerp(top,secVal(secIds[si]),smoother((mid-(bnd-vh*.28))/(vh*.55)));
   }
   if(frame%12===0)loop.menuOpen=!!document.querySelector(".menu.is-open,.detail.is-open");
   if(loop.menuOpen)top=0;
   if(shrink<1)top=1;
-  tw*=lerp(1,.78,(1-top)*shrink);
+  tw*=lerp(1,.52,(1-top)*shrink*centerBlend); /* R9 recedes smaller when hidden */
 
   /* R3 footer settle: longer glide (starts ~0.95 viewport out),
      size matched to the footer twin (.80 of its box, was .86 — an
@@ -9367,7 +9447,7 @@ function loop(now){
     /* R4: monotonic settle — once the stage centre reaches the
        viewport centre the mask stays settled; scrolling on to the
        very bottom no longer un-settles it into a ghost. */
-    f=smoother((vh*1.45-stageCY)/(vh*.95));
+    f=smoother((vh*1.32-stageCY)/(vh*.82));
     if(f>0){
       tx=lerp(tx,footerDoc.left+footerDoc.width/2,f);
       ty=lerp(ty,stageCY,f);
@@ -9376,7 +9456,7 @@ function loop(now){
       top=lerp(top,1,f);
     }
   }
-  var handOver=smoother((f-.70)/.30);
+  var handOver=smoother((f-.52)/.32); /* R9 twin takes over before front pills cross */
   settle=handOver;
   var targetOp=introStart===null?0:top*(1-handOver);
   if(fRenderer){
@@ -9389,9 +9469,9 @@ function loop(now){
   var kPos=reduced?1:1-Math.exp(-dt*9);
   var kW=reduced?1:1-Math.exp(-dt*7);
   var kRot=reduced?1:1-Math.exp(-dt*8);
-  var kOp=reduced?1:1-Math.exp(-dt*3.4);
+  var kOp=reduced?1:1-Math.exp(-dt*5.5); /* R5: hide/show keeps pace with the tighter boundary blend */
   cur.x=lerp(cur.x,tx,kPos);cur.y=lerp(cur.y,ty,kPos);cur.w=lerp(cur.w,tw,kW);
-  cur.rot=lerp(cur.rot,trot,kRot);cur.op=lerp(cur.op,targetOp,kOp);
+  cur.rot=trot; /* R9 direct: smoothY already damps; kRot double-lag rubber-banded */cur.op=lerp(cur.op,targetOp,kOp);
   if(handOver>.98)cur.op=0; /* no ghost companion after hand-over / jump to bottom */
   if(introStart!==null&&fly<1){cur.x=faceX;cur.y=faceY;cur.w=introW;cur.op=1;}
 
@@ -9408,8 +9488,8 @@ function loop(now){
     mask.root.position.y=(vh/2-cur.y)*upp;
     var s=cur.w*upp/4.9*introScale;
     mask.root.scale.setScalar(s);
-    mask.root.rotation.y=cur.rot+(reduced?0:mouseX*.22*shrink*(1-settle));
-    mask.root.rotation.x=reduced?0:Math.sin(smoothProg*Math.PI*4)*.10*shrink*(1-settle);
+    mask.root.rotation.y=cur.rot+(reduced?0:(mouseX*.22+Math.sin(now*.00055)*.05*(1-centerBlend))*shrink*(1-settle));
+    mask.root.rotation.x=reduced?0:Math.sin(spinAngle*.5)*.10*shrink*centerBlend*(1-settle);
     mask.root.rotation.z=reduced?0:Math.sin(now*.0007)*.03*shrink*(1-settle);
     renderer.render(stage.scene,stage.camera);
   }

@@ -1,0 +1,42 @@
+name: Replace index from frozen loop 309 release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  replace:
+    if: github.event.release.tag_name == 'website-loop-309-20261220'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and unzip frozen loop 309 website
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download website-loop-309-20261220 --pattern '*.zip' --dir /tmp/rel
+          ls -lh /tmp/rel
+          mkdir -p /tmp/site
+          for z in /tmp/rel/*.zip; do unzip -o "$z" -d /tmp/site; done
+          find /tmp/site -maxdepth 3 -type f | head -100
+          SRC=""
+          if [ -f /tmp/site/index.html ]; then SRC=/tmp/site/index.html; else SRC=$(find /tmp/site -name index.html | head -1); fi
+          test -n "$SRC"
+          cp "$SRC" index.html
+          test -s index.html
+          test -f 404.html
+          test -f sitemap.xml
+          test -f robots.txt
+          wc -c index.html 404.html sitemap.xml robots.txt
+          rm -f .github/workflows/unzip-website-loop-309.yml
+      - name: Commit replaced index
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add index.html .github/workflows/unzip-website-loop-309.yml
+          git diff --cached --stat
+          git commit -m 'Replace index from frozen loop 309 website.zip; keep 404/sitemap/robots' || echo 'No changes'
+          git push

@@ -18708,5 +18708,68 @@ html body .sound,html body .wa-float{font-size:.72rem!important}
 @media (max-width:760px){html body .hero__portrait{width:94vw!important}body>.hero__mega .mega-a,body>.hero__mega .mega-c{font-size:16.5vw!important}html body .hero__intro{max-width:34ch!important;font-size:1rem!important;top:auto!important}}
 @media print{html body .hero__intro{color:#111!important}}
 </style>
+<style id="loop48-top5-again">
+/* Loop 48 — top-5 differences vs the live reference (7 screens
+   re-captured) + latest audit capture, again. Own media/words,
+   free similar fonts only. Mask/portrait fit + JS locks untouched.
+   1) INTRO EATEN BY MEGA: desktop intro sat on the same line as
+      BUILDING and lost its right edge; reference corner copy
+      never collides with the mega. Intro lifts clear above it,
+      mega eases down.
+   2) BOXED CHROME: sound/WhatsApp were dark bordered boxes;
+      reference chrome is plain text. Boxes go, text + dot stay.
+   3) BOTTOM BAR VANISHED: reference Tension/Immersion/Impact
+      bar + tick progress persist on every screen; ours hid
+      past the hero. Bar stays, type matches his (medium
+      grotesque, no tracking), marks turn slowly.
+   4) PORTRAIT HARD EDGE: a vertical rectangle edge showed at
+      the portrait's left; reference figure melts into the
+      field. Feather widened and softened.
+   5) SCRIPT WORD TOO SMALL: reference script swash is huge,
+      woven across both mega lines; "daily" grows and moves
+      toward centre with a brighter glow. */
+@media (min-width:761px){
+ html body .hero__intro{top:11vh!important;max-width:19ch!important;
+  font-size:.92rem!important;line-height:1.5!important;z-index:12!important}
+ html body .hero>.hero__avail{max-width:27ch!important}
+ body>.hero__mega{top:29.5vh!important}
+ body>.hero__mega .mega-b{font-size:8.6vw!important;
+  transform:translateX(-19vw) translateY(-.1em) rotate(-3deg)!important}
+}
+html body .sound,html body .wa-float{background:transparent!important;
+ border:0!important;box-shadow:none!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;padding:.7rem .2rem!important;
+ letter-spacing:.14em!important;text-shadow:0 1px 14px rgba(0,0,0,.85)}
+html body .wa-float{color:#ffffff!important}
+body.past-hero .bottombar{opacity:1!important;transform:none!important;
+ pointer-events:none!important}
+html body .bottombar{font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif!important;
+ font-size:.95rem!important;font-weight:500!important;letter-spacing:.01em!important;
+ text-transform:uppercase;color:#ffffff!important;
+ text-shadow:0 1px 14px rgba(0,0,0,.9)}
+html body .bottombar .x{display:inline-block;font-weight:300;
+ animation:loop48Mark 7s ease-in-out infinite alternate}
+html body .bottombar .x:nth-child(3){animation-delay:-2.3s}
+html body .bottombar .x:nth-child(5){animation-delay:-4.6s}
+@keyframes loop48Mark{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+html body .hero__portrait img{
+ -webkit-mask-image:radial-gradient(50% 50% at 50% 48%,#000 44%,rgba(0,0,0,.4) 66%,transparent 90%)!important;
+ mask-image:radial-gradient(50% 50% at 50% 48%,#000 44%,rgba(0,0,0,.4) 66%,transparent 90%)!important}
+body>.hero__mega .mega-b{color:#ff2a1a!important;
+ text-shadow:0 0 34px rgba(255,42,26,.55),0 2px 22px rgba(0,0,0,.7)!important}
+@media (max-width:760px){
+ body>.hero__mega{top:36svh!important}
+ body>.hero__mega .mega-b{font-size:13vw!important;
+  transform:translateX(-16vw) translateY(-.1em) rotate(-3deg)!important}
+ html body .bottombar{font-size:.78rem!important}
+ html body .sound,html body .wa-float{font-size:.68rem!important}
+}
+@media (prefers-reduced-motion:reduce){
+ html body .bottombar .x{animation:none!important}}
+@media print{html body .bottombar,html body .sound,
+ html body .wa-float{display:none!important}
+ html body .hero__portrait img{-webkit-mask-image:none!important;
+  mask-image:none!important}}
+</style>
 </body>
 </html>

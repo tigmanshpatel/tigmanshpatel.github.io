@@ -1,0 +1,34 @@
+name: Website footer-headshot-final
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  replace:
+    if: github.event.release.tag_name == 'website-footer-headshot-final-20261220'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Replace index.html from frozen footer-headshot-final zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download website-footer-headshot-final-20261220 --pattern 'website.zip' --clobber
+          ls -lh website.zip
+          rm -rf extracted && mkdir extracted
+          unzip -o website.zip -d extracted
+          test -f extracted/index.html
+          ls -lh extracted/index.html
+          cp extracted/index.html index.html
+          rm -rf extracted website.zip
+          rm -f .github/workflows/unzip-website-footer-headshot-final.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/unzip-website-footer-headshot-final.yml
+          git status --short
+          git commit -m "Replace index.html from frozen footer-headshot-final release; keep 404/sitemap/robots"
+          git push origin main

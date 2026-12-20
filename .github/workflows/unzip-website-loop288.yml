@@ -1,0 +1,46 @@
+name: Unzip website loop 288
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  unzip-website:
+    if: github.event.release.tag_name == 'website-loop-rounds-20261220-loop288'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "${{ github.event.release.tag_name }}" --repo "${{ github.repository }}" --pattern "*.zip" --dir /tmp/release-asset
+          ls -lh /tmp/release-asset
+      - name: Replace index.html only
+        run: |
+          set -euo pipefail
+          ZIP=$(find /tmp/release-asset -maxdepth 1 -name '*.zip' | head -n 1)
+          test -n "$ZIP"
+          rm -rf /tmp/unzipped && mkdir -p /tmp/unzipped
+          unzip -q "$ZIP" -d /tmp/unzipped
+          SRC=$(find /tmp/unzipped -name index.html | head -n 1)
+          test -n "$SRC"
+          cp "$SRC" index.html
+          test -s index.html
+          test -f 404.html
+          test -f sitemap.xml
+          test -f robots.txt
+          rm -f .github/workflows/unzip-website-loop288.yml
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .github/workflows/unzip-website-loop288.yml
+          git commit -m "Replace index.html from website.zip (loop 288)"
+          git push origin main

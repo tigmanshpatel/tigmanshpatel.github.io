@@ -18163,14 +18163,14 @@ html body .edge::before{opacity:.34!important}
    d.p.style.visibility="visible";
    d.p.style.opacity=clamp(1-ad*1.08,0,1).toFixed(3);
    d.p.style.zIndex=String(10-Math.round(ad*10));
-   d.p.style.transform="translate3d(0,"+(dist*76).toFixed(1)+"px,0) scale("+
+   d.p.style.transform="translate3d(0,"+(dist*118).toFixed(1)+"px,0) scale("+
     (1-ad*.055).toFixed(3)+")";
    d.p.style.filter=(!coarse&&!document.body.classList.contains("perf-lite")&&ad>.02)?
     "blur("+(ad*6).toFixed(2)+"px)":"none";
-   if(d.img)d.img.style.transform="translate3d(0,"+(-dist*34).toFixed(1)+
+   if(d.img)d.img.style.transform="translate3d(0,"+(-dist*54).toFixed(1)+
     "px,0) scale(1.14)";
-   if(d.text){d.text.style.transform="translate3d(0,"+(dist*30).toFixed(1)+"px,0)";
-    d.text.style.opacity=clamp(1-ad*1.35,0,1).toFixed(3);}
+   if(d.text){d.text.style.transform="translate3d(0,"+(dist*46).toFixed(1)+"px,0)";
+    d.text.style.opacity=clamp(1-ad*1.5,0,1).toFixed(3);}
   });
  }
  function applyFall(now){
@@ -18179,7 +18179,7 @@ html body .edge::before{opacity:.34!important}
   var p=clamp((innerHeight-r.top)/(innerHeight+r.height),0,1);
   if(fallImg)fallImg.style.transform="translate3d("+
    (Math.sin(now/900)*6).toFixed(1)+"px,"+
-   ((p-.5)*92+Math.sin(now/720)*8).toFixed(1)+"px,0) rotate("+
+   ((p-.5)*132+Math.sin(now/720)*8).toFixed(1)+"px,0) rotate("+
    ((p-.5)*7).toFixed(2)+"deg) scale("+(.96+p*.08).toFixed(3)+")";
   if(legacy)legacy.style.transform="translate(-50%,-50%) translateX("+
    ((p-.5)*-6).toFixed(2)+"vw)";
@@ -18410,6 +18410,88 @@ html body .rail-nav .rail-lbl,html body .rail-nav .rail-num{display:none!importa
 }
 @media print{html body .hero__portrait img{
  -webkit-mask-image:none!important;mask-image:none!important}}
+</style>
+<style id="loop43-top5-again">
+/* Loop 43 — top-5 differences vs the reference videos, again.
+   Recreated with his own media/words, free similar fonts
+   (Cormorant Garamond serif + Pinyon Script swash).
+   1) LOADER: reference is one flat saturated-red field with a
+      huge black serif numeral and nothing else. Monster, teeth,
+      script logo, bar and rings go; tiny hint stays for entry.
+   2) HERO TYPE: reference mega is white serif caps crossing the
+      portrait, not a grotesque. Mega returns to serif caps;
+      mask/portrait position untouched (user lock).
+   3) WORK COMPOSITION: reference centres a small square image
+      over a giant glowing script word inside the thin red
+      construction frame, tiny text at the side. Image moves to
+      centre at that scale, script ghost added behind it, text
+      becomes the quiet side column.
+   4) FLAME SEPARATIONS: reference edges are thin glowing root
+      lines eating into black, not tall solid strips. Tears get
+      thinner with a white-hot glow.
+   5) MOTION: reference images travel a long way up through the
+      frame while text fades through. Scrubber travel/fade
+      increased (transform/opacity only, same lerp). */
+/* 1 loader */
+html body .loader{background:#e10600!important}
+html body .loader::before,html body .loader::after,
+html body .loader__teeth,html body .loader__monster,
+html body .loader__logo,html body .loader__bar,
+html body #loaderAura{display:none!important}
+html body .loader__count{font-family:'Cormorant Garamond',Georgia,serif!important;
+ font-weight:500!important;color:#0d0000!important;
+ font-size:clamp(7rem,19vw,17rem)!important;line-height:1!important;
+ letter-spacing:.01em!important;text-shadow:none!important}
+html body .loader__count::after{display:none!important}
+html body .loader__hint{color:rgba(13,0,0,.75)!important}
+/* 2 hero serif mega */
+body>.hero__mega .mega-a,body>.hero__mega .mega-c{
+ font-family:'Cormorant Garamond',Georgia,serif!important;
+ font-weight:500!important;letter-spacing:.01em!important}
+@media (min-width:761px){
+ body>.hero__mega{left:13vw!important;right:-13vw!important}
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{font-size:11.7vw!important}
+ html body .hero__intro{max-width:24ch!important}}
+/* 3 work centred square over script ghost */
+html body #work .work__pin>.work__stage{inset:29vh 4vw 7vh!important}
+html body #work .work__stage::before{content:"Systems";position:absolute;
+ left:50%;top:50%;transform:translate(-50%,-54%);z-index:0;
+ font-family:'Pinyon Script','Snell Roundhand',cursive;
+ font-size:clamp(11rem,27vw,27rem);line-height:1;white-space:nowrap;
+ color:rgba(248,16,5,.30);text-shadow:0 0 64px rgba(248,16,5,.5);
+ pointer-events:none}
+html body #work .project{grid-template-columns:1fr auto 1fr!important;
+ gap:clamp(1.6rem,4vw,4rem)!important;align-items:center!important;z-index:1}
+html body #work .project__img{grid-column:2!important;
+ width:min(330px,31vw)!important;max-width:min(330px,31vw)!important;
+ max-height:56svh!important;justify-self:center!important}
+html body #work .project__text{grid-column:3!important;
+ max-width:330px!important;justify-self:start!important;text-align:left!important}
+html body #work .project p{margin-inline:0!important}
+/* 4 thin glowing flame tears */
+html body .manifesto__tear,html body .fall__tear{height:16vh!important;
+ filter:drop-shadow(0 -8px 22px rgba(255,110,50,.55))
+        drop-shadow(0 4px 14px rgba(248,16,5,.45))}
+html body #work .work__pin::after{height:12vh!important;
+ filter:drop-shadow(0 -6px 18px rgba(255,110,50,.5))}
+@media (max-width:760px){
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{font-size:17vw!important}
+ html body #work .work__pin>.work__stage{inset:33vh 16px 10vh!important}
+ html body #work .work__stage::before{font-size:40vw}
+ html body #work .project{grid-template-columns:1fr!important;
+  grid-template-rows:auto auto!important;align-content:center!important;gap:1.1rem!important}
+ html body #work .project__img{grid-column:1!important;
+  width:min(250px,60vw)!important;max-width:min(250px,60vw)!important}
+ html body #work .project__text{grid-column:1!important;
+  max-width:34ch!important;margin-inline:auto!important;text-align:center!important}
+ html body #work .project p{margin-inline:auto!important}
+ html body .manifesto__tear,html body .fall__tear{height:11vh!important}
+ html body .loader__count{font-size:34vw!important}
+}
+@media (prefers-reduced-motion:reduce){
+ html body .manifesto__tear,html body .fall__tear{filter:none}}
+@media print{html body .loader{display:none!important}
+ html body #work .work__stage::before{display:none!important}}
 </style>
 </body>
 </html>

@@ -1,0 +1,32 @@
+name: Unzip frozen mask r4 website
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'frozen-mask-r4'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Replace index.html only from frozen-mask-r4 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download frozen-mask-r4 --pattern 'website.zip' --dir /tmp/rel --clobber
+          rm -rf /tmp/unz && mkdir -p /tmp/unz
+          unzip -q /tmp/rel/website.zip -d /tmp/unz
+          test -f /tmp/unz/index.html
+          cp /tmp/unz/index.html index.html
+          rm -f .github/workflows/unzip-frozen-mask-r4.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html .github/workflows/unzip-frozen-mask-r4.yml
+          git diff --cached --stat
+          git commit -m 'Replace index.html from frozen-mask-r4 release asset (mask loop round4 + larger headshot)'
+          git push origin main

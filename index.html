@@ -16856,5 +16856,209 @@ html body #work .project[data-index="12"] .project__img img,
 html body .blog .post:nth-child(6) .post__frame img{object-position:50% 62%!important}
 @media print{html body .foreign-pipeline{background:#fff;border-color:#111}}
 </style>
+<style id="loop39-work-grain-blur">
+/* Loop 39 — My Work image scroll transition: grain + blur while
+   the image is being scrolled (and while it slides to the next
+   project), clearing smoothly as it settles. One CSS variable
+   --wfx (0 = clean, 1 = full effect) is driven by the script
+   below from real scroll velocity + project changes; blur,
+   saturation and the animated film-grain overlay all read it,
+   so the effect rises and falls with the scroll itself instead
+   of popping on/off. Applies to the cursor square preview
+   (desktop) and the in-stage project image (mobile/coarse). */
+:root{--wfx:0;--wfx-blur:7.5px}
+@media (pointer:coarse){ :root{--wfx-blur:6px} }
+html body #work .project__img{position:relative;overflow:hidden}
+/* filter lives only on the visible (active) image + preview,
+   and will-change only while the effect is actually running */
+body.wfx-live #work .project.is-active .project__img img,
+body.wfx-live #workPreview .wpv-layer img{
+ filter:blur(calc(var(--wfx)*var(--wfx-blur)))
+  saturate(calc(1 + var(--wfx)*.35))
+  contrast(calc(1 + var(--wfx)*.12))
+  brightness(calc(1 - var(--wfx)*.08))!important;
+ will-change:filter}
+/* scale up a touch with the blur so soft edges never show */
+html body #workPreview .wpv-layer img{
+ transform:scale(calc(1.08 + var(--wfx)*.07))!important}
+/* grain overlay: exists only on the active image + preview,
+   hidden and un-animated until body.wfx-live (scroll/change),
+   so a settled page pays zero compositing for it */
+html body #work .project.is-active .project__img::after,
+#workPreview .wfx-grain{
+ content:"";display:block!important;position:absolute;inset:-48px;
+ z-index:3;pointer-events:none;mix-blend-mode:overlay;
+ visibility:hidden;
+ filter:contrast(1.7) brightness(1.12);
+ opacity:calc(var(--wfx)*.85);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+ background-size:180px 180px}
+body.wfx-live #work .project.is-active .project__img::after,
+body.wfx-live #workPreview .wfx-grain{
+ visibility:visible;
+ animation:wfxGrain .42s steps(3) infinite;will-change:transform}
+@keyframes wfxGrain{
+ 0%{transform:translate(0,0)}33%{transform:translate(-26px,16px)}
+ 66%{transform:translate(18px,-22px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){
+ :root{--wfx:0!important}
+ html body #work .project__img::after,#workPreview .wfx-grain{animation:none;opacity:0}}
+@media print{
+ html body #work .project__img img{filter:none!important}
+ html body #work .project__img::after{display:none!important}}
+/* perf-lite keeps the transition, just cheaper: half blur,
+   static (un-animated) grain */
+body.perf-lite{--wfx-blur:3.5px}
+body.perf-lite.wfx-live #work .project.is-active .project__img::after,
+body.perf-lite.wfx-live #workPreview .wfx-grain{
+ animation:none;opacity:calc(var(--wfx)*.5)}
+</style>
+<script>
+/* Loop 39: drive --wfx from scroll velocity inside My Work,
+   plus a pulse on every project change (scroll, buttons, keys,
+   swipe all route through the same index), then ease it back
+   to zero so the image settles clean. Fast attack, slower
+   release — grain/blur arrive with the motion and melt away. */
+(function(){"use strict";
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var work=document.getElementById("work");if(!work)return;
+ var box=document.getElementById("workPreview");
+ if(box&&!box.querySelector(".wfx-grain")){
+  var g=document.createElement("div");g.className="wfx-grain";
+  g.setAttribute("aria-hidden","true");box.appendChild(g);}
+ var root=document.documentElement;
+ var cur=0,goal=0,raf=null,lastT=0,lastY=scrollY,lastScrollT=0,
+     holdUntil=0,shown=-1;
+ function clamp(v){return Math.min(1,Math.max(0,v));}
+ function workOnScreen(){
+  var r=work.getBoundingClientRect();
+  return r.top<innerHeight*.78&&r.bottom>innerHeight*.22;}
+ function step(now){
+  raf=null;
+  var dt=lastT?Math.min(50,now-lastT):16;lastT=now;
+  if(now-lastScrollT>90&&now>holdUntil)
+   goal*=Math.pow(.5,dt/150); /* idle: goal melts, ~half / 150ms */
+  var tau=goal>cur?45:175;    /* quick in, smooth settle out */
+  cur+=(goal-cur)*(1-Math.exp(-dt/tau));
+  if(cur<.003&&goal<.003){cur=0;goal=0;}
+  var v=Math.round(cur*1000)/1000;
+  if(v!==shown){shown=v;root.style.setProperty("--wfx",String(v));}
+  document.body.classList.toggle("wfx-live",cur>.01);
+  if(cur>0||goal>0)raf=requestAnimationFrame(step);
+  else lastT=0;
+ }
+ function kick(){if(!raf){lastT=0;raf=requestAnimationFrame(step);}}
+ addEventListener("scroll",function(){
+  var now=performance.now(),y=scrollY,dy=Math.abs(y-lastY);
+  var dt=Math.max(8,now-(lastScrollT||now-16));
+  lastY=y;
+  if(dy<1||!workOnScreen())return;
+  lastScrollT=now;
+  /* velocity sets the strength; even a slow scroll through the
+     showcase keeps a visible grain/blur floor while moving */
+  goal=Math.max(goal,clamp(dy/dt*1.35),.38);
+  kick();
+ },{passive:true});
+ /* project change pulse: the rolling index updates the moment
+    the next image starts sliding, whatever triggered it */
+ var idx=document.getElementById("workIndex"),seen=null;
+ if(idx&&"MutationObserver" in window){
+  seen=idx.textContent;
+  new MutationObserver(function(){
+   if(idx.textContent===seen)return;seen=idx.textContent;
+   if(!workOnScreen())return;
+   var now=performance.now();
+   goal=Math.max(goal,.92);holdUntil=now+260;lastScrollT=now;kick();
+  }).observe(idx,{childList:true,characterData:true,subtree:true});
+ }
+ addEventListener("blur",function(){goal=0;kick();});
+})();
+</script>
+<style id="loop40-perf-60fps">
+/* Loop 40 — smoothness pass (perf audit findings): 48
+   backdrop-filters, 49 blur()s, 31 infinite animations and
+   several fixed full-screen blend layers were all live at
+   once. Nothing visual is removed on a capable device; the
+   wins are (1) off-screen sections pause their animations,
+   (2) fixed decorative layers are strictly contained,
+   (3) touch devices get cheaper backdrop blur on chrome,
+   (4) perf-lite (auto-detected jank / low memory / data
+   saver) truly removes the heavy layers instead of fading
+   them, drops backdrop blur + permanent will-change, and
+   freezes decorative loops — content and scroll scenes stay. */
+/* (1) off-screen animation pause (class from script below) */
+.is-offscreen,.is-offscreen *{animation-play-state:paused!important}
+/* (2) contain fixed decorative layers */
+.grain,.dither,.ovl-fixed,.smoke{contain:strict}
+#auraBg,#fxBg{contain:strict}
+/* (3) cheaper chrome blur on touch / small screens */
+@media (pointer:coarse),(max-width:760px){
+ .topnav,.sound,.wa-float,.work__controls button,.hero__ctas .btn,
+ .portrait-tap,.detail>.detail__close,form{
+  backdrop-filter:blur(4px)!important;
+  -webkit-backdrop-filter:blur(4px)!important}}
+/* (4) perf-lite: remove, don't fade */
+body.perf-lite #fxBg,body.perf-lite .grain,body.perf-lite .dither,
+body.perf-lite .ovl-fixed,body.perf-lite .smoke{display:none!important}
+body.perf-lite #auraBg{opacity:.25!important}
+body.perf-lite *{backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important}
+body.perf-lite *:not(.wpv-layer):not(.pv-pan){will-change:auto!important}
+body.perf-lite .footer-name::before{animation:none!important;filter:blur(14px)}
+body.perf-lite .work__backdrop{filter:blur(12px) saturate(1.2)}
+@media print{.is-offscreen,.is-offscreen *{animation-play-state:running!important}}
+</style>
+<script>
+/* Loop 40: one shared observer + one short frame sampler.
+   - Sections far off-screen get .is-offscreen (CSS pauses
+     their infinite animations: marquees, rings, auras).
+   - Below-fold images without loading hints become lazy.
+   - Frame sampler: after the intro, if the device averages
+     worse than ~51fps or drops many long frames, perf-lite
+     switches on (stronger rules above). Low-memory and
+     data-saver devices start in perf-lite immediately. */
+(function(){"use strict";
+ var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ try{
+  if((navigator.deviceMemory&&navigator.deviceMemory<=4)||
+     (navigator.connection&&navigator.connection.saveData))
+   document.body.classList.add("perf-lite");
+ }catch(e){}
+ /* lazy media: anything well below the fold loads late */
+ var vh=innerHeight;
+ document.querySelectorAll("img:not([loading])").forEach(function(img){
+  try{
+   if(img.getBoundingClientRect().top>vh*1.6){
+    img.loading="lazy";img.decoding="async";
+    img.setAttribute("fetchpriority","low");}
+  }catch(e){}
+ });
+ /* pause animations in off-screen sections */
+ if("IntersectionObserver" in window&&!reduced){
+  var io=new IntersectionObserver(function(es){
+   es.forEach(function(en){
+    en.target.classList.toggle("is-offscreen",!en.isIntersecting);});
+  },{rootMargin:"240px 0px 240px 0px",threshold:0});
+  document.querySelectorAll("section,footer").forEach(function(s){
+   io.observe(s);});
+ }
+ /* frame sampler: single rAF, stops once it has a verdict */
+ if(reduced||document.body.classList.contains("perf-lite"))return;
+ var frames=0,total=0,long=0,last=performance.now(),started=last;
+ function tick(now){
+  var dt=now-last;last=now;
+  if(now-started>1600&&dt>0&&dt<120){
+   frames++;total+=dt;if(dt>34)long++;
+   if(frames>=110){
+    if(total/frames>19.5||long/frames>.14)
+     document.body.classList.add("perf-lite");
+    return;
+   }
+  }
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>

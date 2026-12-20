@@ -18163,14 +18163,14 @@ html body .edge::before{opacity:.34!important}
    d.p.style.visibility="visible";
    d.p.style.opacity=clamp(1-ad*1.08,0,1).toFixed(3);
    d.p.style.zIndex=String(10-Math.round(ad*10));
-   d.p.style.transform="translate3d(0,"+(dist*118).toFixed(1)+"px,0) scale("+
+   d.p.style.transform="translate3d(0,"+(dist*172).toFixed(1)+"px,0) scale("+
     (1-ad*.055).toFixed(3)+")";
    d.p.style.filter=(!coarse&&!document.body.classList.contains("perf-lite")&&ad>.02)?
     "blur("+(ad*6).toFixed(2)+"px)":"none";
-   if(d.img)d.img.style.transform="translate3d(0,"+(-dist*54).toFixed(1)+
-    "px,0) scale(1.14)";
-   if(d.text){d.text.style.transform="translate3d(0,"+(dist*46).toFixed(1)+"px,0)";
-    d.text.style.opacity=clamp(1-ad*1.5,0,1).toFixed(3);}
+   if(d.img)d.img.style.transform="translate3d(0,"+(-dist*86).toFixed(1)+
+    "px,0) scale(1.18)";
+   if(d.text){d.text.style.transform="translate3d(0,"+(dist*66).toFixed(1)+"px,0)";
+    d.text.style.opacity=clamp(1-ad*1.9,0,1).toFixed(3);}
   });
  }
  function applyFall(now){
@@ -18178,9 +18178,9 @@ html body .edge::before{opacity:.34!important}
   var r=fall.getBoundingClientRect();
   var p=clamp((innerHeight-r.top)/(innerHeight+r.height),0,1);
   if(fallImg)fallImg.style.transform="translate3d("+
-   (Math.sin(now/900)*6).toFixed(1)+"px,"+
-   ((p-.5)*132+Math.sin(now/720)*8).toFixed(1)+"px,0) rotate("+
-   ((p-.5)*7).toFixed(2)+"deg) scale("+(.96+p*.08).toFixed(3)+")";
+   (Math.sin(now/900)*10).toFixed(1)+"px,"+
+   ((p-.5)*150+Math.sin(now/720)*15).toFixed(1)+"px,0) rotate("+
+   ((p-.5)*7+Math.sin(now/1100)*1.6).toFixed(2)+"deg) scale("+(.96+p*.08).toFixed(3)+")";
   if(legacy)legacy.style.transform="translate(-50%,-50%) translateX("+
    ((p-.5)*-6).toFixed(2)+"vw)";
   if(fallA){fallA.style.opacity=clamp(1.15-p*1.35,0,1).toFixed(3);
@@ -18193,7 +18193,7 @@ html body .edge::before{opacity:.34!important}
   if(document.hidden)return;
   measure();
   if(frac<0)frac=target;
-  frac+=(target-frac)*.09;
+  frac+=(target-frac)*.072;
   if(Math.abs(target-frac)<.0006)frac=target;
   if(nearWork)applyWork();
   applyFall(now||performance.now());
@@ -18492,6 +18492,82 @@ html body #work .work__pin::after{height:12vh!important;
  html body .manifesto__tear,html body .fall__tear{filter:none}}
 @media print{html body .loader{display:none!important}
  html body #work .work__stage::before{display:none!important}}
+</style>
+<style id="loop44-top5-again">
+/* Loop 44 — top-5 differences vs the reference, again.
+   Checked against the reference screens: light tight grotesque
+   caps + huge red script swash, pure-black fields alternating
+   saturated red, thin red construction lines, tall flame tears.
+   Recreated with his own media/words; free similar fonts only
+   (Inter Tight + Pinyon Script). Mask/portrait locks untouched.
+   1) FONTS: display was serif (loop 43) — reference mega and
+      headings are a light grotesque. Mega, section titles and
+      project titles return to Inter Tight 300/400, tight
+      tracking; body lightens to 300 like his small text.
+   2) WORK BG NOT BLANK: red textured backdrop raised from
+      near-invisible, construction X-grid kept, and the giant
+      script word now crosses OVER the centred image like his
+      LEGACY composition instead of hiding behind it.
+   3) SMOOTH SCROLL-UP + TEXT FADE: scrubber travel, image
+      parallax and text fade-through increased, lerp softened
+      (edited in the scrubber script above).
+   4) FLAME SEPARATIONS: tall again, eating into the black,
+      with a slow breathing flicker (transform only).
+   5) FLOATING FIGURE: flat saturated-red field deepened,
+      float amplitude/rotation increased in the scrubber,
+      script ghost glows stronger behind the silhouette. */
+/* 1 fonts */
+body>.hero__mega .mega-a,body>.hero__mega .mega-c{
+ font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif!important;
+ font-weight:300!important;letter-spacing:-.035em!important}
+html body h1,html body h2,html body h3,
+html body .about__title,html body .blog__title,html body .contact__title,
+html body .certs__title,html body .lanes__title,html body .faq__title,
+html body .footer-name,html body #work .project__text h3,
+html body .menu__links a,html body .marq-text{
+ font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif!important;
+ font-weight:300!important;letter-spacing:-.02em!important}
+html body .script,html body .work__title,html body .steps h3{
+ font-family:'Pinyon Script','Snell Roundhand',cursive!important;
+ font-weight:400!important;letter-spacing:0!important}
+html body{font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif!important;
+ font-weight:300}
+html body p,html body li{font-weight:300}
+html body strong,html body b{font-weight:600}
+/* 2 work bg + script over image */
+html body #work .work__backdrop{opacity:.52!important}
+html body #work,html body #work .work__pin{
+ background:radial-gradient(90% 75% at 50% 42%,#4d0200 0%,#1c0100 55%,#030000 100%)!important}
+html body #work .work__stage::before{z-index:3!important;
+ color:rgba(248,16,5,.34)!important;
+ text-shadow:0 0 64px rgba(248,16,5,.55)!important}
+html body #work .project{z-index:1!important}
+html body #work .project__text{position:relative;z-index:4!important}
+/* 4 tall breathing flame separations */
+html body .manifesto__tear,html body .fall__tear{height:27vh!important;
+ transform-origin:50% 100%;
+ animation:loop44Flame 3.6s ease-in-out infinite alternate}
+html body #work .work__pin::after{height:20vh!important;
+ transform-origin:50% 100%;
+ animation:loop44Flame 4.2s ease-in-out infinite alternate-reverse}
+/* .edge strips keep their own flip/translate transforms — untouched */
+@keyframes loop44Flame{from{transform:scaleY(.94)}to{transform:scaleY(1.06)}}
+/* 5 floating figure on saturated red */
+html body #fall{
+ background:linear-gradient(180deg,#050000 0 5%,#b00500 16%,#e10600 50%,#a90400 84%,#050000 100%)!important}
+html body #fall .fall__legacy{opacity:.26!important;
+ text-shadow:0 0 70px rgba(255,60,35,.65)!important}
+html body #fall .fall__figure{width:min(270px,34vw)!important}
+@media (max-width:760px){
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{font-size:16vw!important}
+ html body #work .work__backdrop{opacity:.42!important}
+ html body .manifesto__tear,html body .fall__tear{height:19vh!important}
+ html body #fall .fall__figure{width:min(210px,56vw)!important}}
+@media (prefers-reduced-motion:reduce){
+ html body .manifesto__tear,html body .fall__tear,
+ html body #work .work__pin::after,html body .edge{animation:none!important}}
+@media print{html body #work,html body #work .work__pin,html body #fall{background:#fff!important}
+ html body #work .work__backdrop{display:none!important}}
 </style>
 </body>
 </html>

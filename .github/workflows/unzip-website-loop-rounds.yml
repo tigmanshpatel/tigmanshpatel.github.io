@@ -20,9 +20,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/rel /tmp/unzipped
-          gh release download "$TAG" --pattern "website.zip" --dir /tmp/rel
+          gh release download "$TAG" --pattern "*.zip" --dir /tmp/rel
           ls -lh /tmp/rel
-          unzip -q -o /tmp/rel/website.zip -d /tmp/unzipped
+          ZIP=$(ls /tmp/rel/*.zip | head -1)
+          test -n "$ZIP"
+          echo "Using zip $ZIP"
+          unzip -q -o "$ZIP" -d /tmp/unzipped
           find /tmp/unzipped -maxdepth 3 -type f | head -100
           if [ -f /tmp/unzipped/index.html ]; then
             SRC=/tmp/unzipped/index.html

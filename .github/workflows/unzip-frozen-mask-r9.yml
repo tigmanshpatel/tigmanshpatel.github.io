@@ -1,0 +1,54 @@
+name: unzip-frozen-mask-r9
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'frozen-mask-r9'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download frozen-mask-r9 --pattern website.zip --dir /tmp/incoming --clobber
+      - name: Verify and install only index and github-extra
+        run: |
+          set -euo pipefail
+          test -f /tmp/incoming/website.zip
+          sha256sum /tmp/incoming/website.zip
+          mkdir -p /tmp/extracted
+          unzip -q /tmp/incoming/website.zip -d /tmp/extracted
+          SRC=$(find /tmp/extracted -maxdepth 3 -name index.html | head -1)
+          test -n "$SRC"
+          echo "source index: $SRC"
+          wc -c "$SRC"
+          grep -qi "Tigmansh" "$SRC"
+          cp "$SRC" index.html
+          SRCDIR=$(dirname "$SRC")
+          if [ -d "$SRCDIR/github-extra" ]; then
+            rm -rf github-extra
+            cp -R "$SRCDIR/github-extra" github-extra
+            echo "github-extra replaced"
+          else
+            echo "no github-extra in zip; keeping existing"
+          fi
+          test -f 404.html
+          test -f sitemap.xml
+          test -f robots.txt
+          wc -c index.html 404.html sitemap.xml robots.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/unzip-frozen-mask-r9.yml
+          git add index.html github-extra 404.html sitemap.xml robots.txt .github/workflows/unzip-frozen-mask-r9.yml
+          git status --short
+          if git diff --cached --quiet; then echo "No changes"; exit 1; fi
+          git commit -m "Publish frozen-mask-r9 website"
+          git push origin main

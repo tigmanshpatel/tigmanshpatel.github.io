@@ -1,0 +1,33 @@
+name: Publish live-20261221-0800
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download website.zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download live-20261221-0800 --pattern website.zip --clobber
+      - name: Unzip to root
+        run: |
+          rm -rf website.zip.unpacked
+          mkdir -p website.zip.unpacked
+          unzip -o website.zip -d website.zip.unpacked
+          if [ -f website.zip.unpacked/index.html ]; then SRC=website.zip.unpacked; elif [ -f website.zip.unpacked/website/index.html ]; then SRC=website.zip.unpacked/website; else SRC=$(find website.zip.unpacked -maxdepth 3 -name index.html | head -1 | xargs -r dirname); fi
+          test -n "$SRC"
+          test -f "$SRC/index.html"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name website.zip ! -name website.zip.unpacked -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -rf website.zip website.zip.unpacked .github/workflows/publish-live-20261221-0800.yml
+          test -f index.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Publish live-20261221-0800"
+          git push

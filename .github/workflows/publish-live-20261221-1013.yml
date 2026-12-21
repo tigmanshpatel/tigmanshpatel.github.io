@@ -1,0 +1,32 @@
+name: publish-live-20261221-1013
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-live-20261221-1013.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and unzip website
+        run: |
+          curl -L -o /tmp/website.zip https://github.com/tigmanshpatel/tigmanshpatel.github.io/releases/download/live-20261221-1013/website.zip
+          unzip -o /tmp/website.zip -d .
+          rm -f website.zip
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Publish live-20261221-1013 website to root"
+            git push
+          fi

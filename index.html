@@ -20125,5 +20125,188 @@ html body .steps li p{font-size:1rem!important;line-height:1.65!important;color:
  html body #work .work__pin{background:#fff!important}
  html body .hero__mega .mega-b{color:#111!important;text-shadow:none!important}}
 </style>
+<style id="loop68-top5-again">
+/* Loop 68 — top-5 differences, again (baseline capture re-read).
+   Own media/words/fonts only; mask counter-zoom, portrait lock,
+   content, pricing, links untouched. CSS only, no new JS.
+   1) PORTRAIT RECTANGLE: blend-normal (Loop 67) brought back the
+      hard rectangular seam; reference figure melts into the red.
+      Tighter melt mask, alpha zero before every container edge.
+   2) SCRIPT WORD UNREADABLE: "daily" at 15.5vw collided with the
+      mask and both mega lines; reference script rides readable
+      between the lines. Smaller, shifted left, halo kept.
+   3) REBUILT FIGURE ABSENT: red panel showed script only, winged
+      figure scrubbed out of frame; reference figure floats large
+      in the red. Figure pinned present over the panel, lit.
+   4) WORK STAGE BLANK: ghost "Systems" owned the frame, project
+      image off-stage; reference image scrolls up and owns it.
+      Active/first image transform reset, ghost back, copy up.
+   5) BLACK VOID AFTER HERO: manifesto/backshot read as empty
+      black; reference scenes flow field-to-field. Dark-red field,
+      statement forced present, pin lengths trimmed. */
+/* 1 portrait melts, no rectangle, face still mask-covered */
+html body .hero__portrait{background:transparent!important}
+html body .hero__portrait img{
+ -webkit-mask-image:radial-gradient(ellipse 52% 60% at 53% 46%,#000 56%,rgba(0,0,0,.45) 76%,transparent 90%)!important;
+ mask-image:radial-gradient(ellipse 52% 60% at 53% 46%,#000 56%,rgba(0,0,0,.45) 76%,transparent 90%)!important}
+/* 2 script readable between the mega lines */
+html body .hero__mega .mega-b{font-size:11.5vw!important;
+ transform:translate(-17%,.16em) rotate(-4deg)!important}
+/* 3 winged figure present in the REBUILT panel */
+html body #fall .fall__figure{top:6%!important;left:50%!important;
+ width:min(360px,42vw)!important;transform:translateX(-50%)!important;
+ opacity:1!important;visibility:visible!important;z-index:4!important}
+html body #fall .fall__figure img{opacity:1!important;visibility:visible!important;
+ transform:none!important;
+ filter:brightness(1.28) saturate(1.18) drop-shadow(0 26px 56px rgba(60,0,0,.8))!important}
+html body #fall .fall__a,html body #fall .fall__b{opacity:1!important;
+ visibility:visible!important;font-size:clamp(1rem,1.6vw,1.35rem)!important}
+/* 4 work image on stage, ghost back, copy readable */
+html body #work .work__ghost{opacity:.03!important}
+html body #work:not(:has(.project.is-active)) .project[data-index="1"] .project__img,
+html body #work .project.is-active .project__img{
+ transform:none!important;opacity:1!important;visibility:visible!important;
+ margin-inline:auto!important}
+html body #work .project__text p{font-size:1.05rem!important;color:#fff!important}
+/* 5 no dead black: dark-red field, statement present, shorter pins */
+html body .manifesto,html body .backshot{
+ background:radial-gradient(90% 70% at 50% 30%,#4a0200,#160000 78%)!important}
+html body .manifesto{padding-top:9vh!important}
+html body .manifesto>p,html body .manifesto .stats li{
+ opacity:1!important;visibility:visible!important;transform:none!important}
+html body .backshot{height:150vh!important}
+@media (max-width:760px){
+ html body .hero__mega .mega-b{font-size:15vw!important;
+  transform:translate(-12%,.14em) rotate(-4deg)!important}
+ html body #fall .fall__figure{width:min(250px,62vw)!important;top:5%!important}
+ html body .backshot{height:140vh!important}}
+@media (prefers-reduced-motion:reduce){
+ html body .hero__mega .mega-b{transform:none!important}}
+@media print{
+ html body .hero__portrait img{-webkit-mask-image:none!important;mask-image:none!important}
+ html body .manifesto,html body .backshot{background:#fff!important}}
+</style>
+<style id="loop69-top5-again">
+/* Loop 69 — top-5 differences, again (live probe frames re-read:
+   Work + Fall scrolled states, hero mobile, full-page capture).
+   Own media/words/free fonts only; mask counter-zoom, content,
+   pricing, links untouched. CSS only, transform/opacity motion.
+   1) WORK COPY CLIPPED: project title/text slid behind the image,
+      faded serif, ghost word owned the frame. Reference: image
+      scrolls up and owns its side, copy fades in readable beside
+      it in the light grotesque. Copy left, image right, no overlap.
+   2) WORK CHROME COLLISION: "My work" sat bottom-centre over the
+      tags, hint tiny caps over the controls, index over the nav.
+      Title top-left, hint under it in plain sentence case,
+      controls clear above the flame edge, index below the nav.
+   3) FALL FIGURE CROPPED: winged figure cut at the panel top,
+      monster mask huge over the flame band, REBUILT into the nav.
+      Figure whole and floating centre, script behind it smaller,
+      mask emblem reduced, flame separation back to an edge.
+   4) MANIFESTO WORDS SCATTERED: statement words hung blurred at
+      mixed heights; reference text fades in and settles readable.
+      Words settle flat, no blur, no vertical scatter.
+   5) HERO SEAM + DARK TILES: mobile portrait still showed a hard
+      rectangle edge; services tiles read near-black. Portrait
+      fades to zero before every edge; tiles lit, captions plain. */
+/* 1+2 work: copy left readable, image right, chrome placed */
+html body #work .work__stage{inset:30vh var(--pad) 14vh!important}
+html body #work .project{grid-template-columns:minmax(0,1fr) minmax(300px,440px)!important;
+ align-items:center!important;column-gap:4vw!important;text-align:left!important}
+html body #work .project__img{grid-column:2!important;grid-row:1!important;
+ width:min(440px,36vw)!important;max-width:min(440px,36vw)!important;
+ height:min(58vh,560px)!important;margin-inline:auto!important}
+html body #work .project__text{grid-column:1!important;grid-row:1!important;
+ margin:0!important;max-width:40ch!important;justify-self:end!important}
+html body #work .project.is-active .project__text{opacity:1!important;visibility:visible!important}
+html body #work .project__text .num{font-family:var(--font-display)!important;
+ font-weight:300!important;font-size:clamp(1.6rem,3vw,2.6rem)!important;
+ color:#ff5a4d!important;letter-spacing:-.02em!important}
+html body #work .project__text h3{font-family:var(--font-display)!important;
+ font-weight:300!important;text-transform:uppercase!important;
+ font-size:clamp(2.2rem,4.6vw,4.2rem)!important;line-height:.98!important;
+ letter-spacing:-.03em!important;color:#fff!important}
+html body #work .project__text p{color:#ffe9e4!important;font-size:1.05rem!important;line-height:1.6!important}
+html body #work .work__ghost{opacity:.035!important;font-size:17vw!important}
+html body #work .work__title{position:absolute!important;top:11vh!important;
+ left:var(--pad)!important;right:auto!important;bottom:auto!important;
+ transform:none!important;font-size:clamp(3.4rem,7vw,6.4rem)!important;z-index:4!important}
+html body #work .work__hint{position:absolute!important;top:23vh!important;
+ left:var(--pad)!important;right:auto!important;bottom:auto!important;
+ max-width:46ch!important;margin:0!important;text-align:left!important;
+ text-transform:none!important;letter-spacing:0!important;
+ font-size:.98rem!important;line-height:1.55!important;color:#ffd9d2!important;z-index:4!important}
+html body #work .work__index{top:21vh!important;font-size:clamp(2.6rem,5vw,4.6rem)!important}
+html body #work .work__total{top:calc(21vh + clamp(2.6rem,5vw,4.6rem))!important}
+html body #work .work__controls{bottom:11vh!important;z-index:5!important}
+html body #work .work__skip{bottom:11vh!important;z-index:5!important}
+/* 3 fall: whole floating figure, script behind, flame as edge */
+html body #fall .fall__figure{top:13%!important;width:min(310px,36vw)!important;z-index:4!important}
+html body #fall .fall__legacy{font-size:clamp(4.5rem,13vw,12rem)!important;opacity:.82!important}
+html body #fall .fall__hero{max-width:min(300px,34vw)!important;opacity:.88!important}
+html body #fall .fall__tear{height:18vh!important;min-height:110px!important}
+/* 4 manifesto words settle readable */
+html body .manifesto>p .loop49-w{opacity:1!important;transform:none!important;filter:none!important}
+/* 5 hero melt + lit service tiles */
+html body .hero__portrait img{
+ -webkit-mask-image:radial-gradient(ellipse 54% 62% at 53% 46%,#000 52%,rgba(0,0,0,.42) 72%,transparent 88%),linear-gradient(90deg,transparent 0,#000 16%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 78%,transparent 99%)!important;
+ -webkit-mask-composite:source-in,source-in!important;
+ mask-image:radial-gradient(ellipse 54% 62% at 53% 46%,#000 52%,rgba(0,0,0,.42) 72%,transparent 88%),linear-gradient(90deg,transparent 0,#000 16%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 12%,#000 78%,transparent 99%)!important;
+ mask-composite:intersect!important}
+html body #services .tile img{opacity:1!important;visibility:visible!important;
+ filter:brightness(1.22) saturate(1.2) contrast(1.05)!important}
+html body #services .tile figcaption{color:#fff!important;font-size:.95rem!important}
+@media (max-width:760px){
+ html body #work .work__stage{inset:34vh 20px 16vh!important}
+ html body #work .project{grid-template-columns:1fr!important;row-gap:1rem!important;
+  align-content:center!important;text-align:center!important}
+ html body #work .project__img{grid-column:1!important;grid-row:1!important;
+  width:min(72vw,340px)!important;max-width:min(72vw,340px)!important;height:36svh!important}
+ html body #work .project__text{grid-column:1!important;grid-row:2!important;
+  justify-self:center!important;max-width:34ch!important}
+ html body #work .project__text p{margin-inline:auto!important}
+ html body #work .work__title{top:10vh!important;font-size:clamp(2.8rem,13vw,4rem)!important}
+ html body #work .work__hint{top:19vh!important;font-size:.88rem!important;max-width:36ch!important}
+ html body #work .work__index{top:19vh!important}
+ html body #work .work__controls{bottom:12vh!important}
+ html body #fall .fall__figure{top:10%!important;width:min(240px,60vw)!important}
+ html body #fall .fall__hero{max-width:min(210px,52vw)!important}}
+@media print{
+ html body .hero__portrait img{-webkit-mask-image:none!important;mask-image:none!important}
+ html body #work .work__title,html body #work .work__hint{position:static!important}}
+</style>
+<style id="loop70-top5-again">
+/* Loop 70 — again: hero seam root cause. The .media::after overlay
+   painted an unmasked rectangle over the portrait, and the
+   multi-mask composite unioned instead of intersecting, so the
+   left edge stayed hard on mobile. Overlay off for the portrait,
+   one single radial melt mask (alpha zero well before every
+   container edge), face/mask centre stays fully opaque. */
+html body .hero__portrait{background:transparent!important;overflow:visible!important}
+html body .hero__portrait::after{display:none!important;content:none!important}
+html body .hero__portrait img{
+ -webkit-mask-image:radial-gradient(ellipse 46% 58% at 55% 45%,#000 46%,rgba(0,0,0,.55) 64%,transparent 80%)!important;
+ mask-image:radial-gradient(ellipse 46% 58% at 55% 45%,#000 46%,rgba(0,0,0,.55) 64%,transparent 80%)!important}
+@media print{html body .hero__portrait img{-webkit-mask-image:none!important;mask-image:none!important}}
+</style>
+<style id="loop71-top5-again">
+/* Loop 71 — again, from the Loop 69/70 Work probe frame:
+   title still centred full-width, skip pill over the hint,
+   project title last letters under the image, controls bar
+   spanning the flame. Title hugs left, skip moves right,
+   copy column narrower with smaller mega, controls capped. */
+html body #work .work__title{width:auto!important;text-align:left!important}
+html body #work .work__skip{position:absolute!important;left:auto!important;
+ right:var(--pad)!important;top:auto!important;bottom:11vh!important;z-index:5!important}
+html body #work .project{column-gap:6vw!important}
+html body #work .project__text{max-width:34ch!important}
+html body #work .project__text h3{font-size:clamp(2rem,3.6vw,3.4rem)!important}
+html body #work .project__img{width:min(400px,34vw)!important;max-width:min(400px,34vw)!important}
+html body #work .work__controls{max-width:min(720px,calc(100vw - 2*var(--pad)))!important}
+@media (max-width:760px){
+ html body #work .work__skip{right:20px!important;bottom:19vh!important}
+ html body #work .project__img{width:min(72vw,340px)!important;max-width:min(72vw,340px)!important}
+ html body #work .project__text h3{font-size:clamp(1.8rem,8vw,2.6rem)!important}}
+</style>
 </body>
 </html>

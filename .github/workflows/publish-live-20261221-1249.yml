@@ -1,0 +1,50 @@
+name: publish-live-20261221-1249
+on:
+  push:
+    branches: [main]
+    tags: ['live-20261221-1249']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-live-20261221-1249
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download live-20261221-1249 --pattern website.zip --dir /tmp/release --clobber
+      - name: Unzip to root
+        run: |
+          mkdir -p /tmp/site
+          unzip -q /tmp/release/website.zip -d /tmp/site
+          if [ ! -f /tmp/site/index.html ]; then
+            inner=$(find /tmp/site -maxdepth 2 -name index.html | head -n 1)
+            test -n "$inner"
+            src=$(dirname "$inner")
+          else
+            src=/tmp/site
+          fi
+          rsync -a --delete --exclude .git --exclude .github "$src"/ ./
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish"
+            exit 0
+          fi
+          git commit -m "Publish live-20261221-1249 to root"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          git push origin HEAD:main

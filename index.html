@@ -21323,5 +21323,108 @@ html body .hero .hero__avail a{display:block!important;margin-top:.55em!importan
  html body .hero .hero__avail{bottom:15vh!important}
  html body .sound{bottom:6.5vh!important;left:var(--pad)!important}}
 </style>
+
+<style id="loop92-top5-again">
+/* Loop 92 — top-5 differences vs the reference, again (fresh
+   7-screen reference capture + Loop 91 desktop/mobile re-read).
+   Own media, words and free fonts only; content, pricing, links
+   and mask behaviour untouched. CSS only, no JS.
+   1) HERO TYPE CLIPPED + SCRIPT SHRUNK: BUILDING lost its B off
+      the left edge, SYSTEMS hid behind the mask, "daily" sat
+      small at the left. Reference: both grotesque lines read
+      whole inside the frame and the script word spans the
+      middle at near-grotesque scale.
+   2) MANIFESTO WORDS COLLIDING: statement words ran into each
+      other (SYSTEMSTHAT) and centred. Reference: flat red caps
+      left-aligned, first line indented, clean word spacing.
+   3) STATS COPY UNDERSIZED: right-hand caps were small and
+      bold in a narrow column. Reference: large thin black caps
+      at the far right, giant script numerals, vast red field.
+   4) EDGE CHROME CLUTTER: rail dots down the right edge, drone
+      HUD labels over Services, backshot counter stacked
+      01 / 03 on three lines. Reference edges are clean.
+   5) MOBILE LINK WORD-PER-LINE: "See services & pricing" broke
+      one word per line and the mega sat small. One-line link,
+      bigger centred mega, quieter intro. */
+/* 1 hero type whole in frame, script at scale */
+@media (min-width:761px){
+ html body .hero__mega{top:30%!important}
+ html body .hero__mega .mega-a{margin-left:1.2vw!important;
+  font-size:clamp(4.6rem,11.4vw,11.4rem)!important}
+ html body .hero__mega .mega-c{margin-left:9vw!important;
+  font-size:clamp(4.6rem,11.4vw,11.4rem)!important}
+ html body .hero__mega .mega-b{margin:-.18em 0 -.12em 16vw!important;
+  font-size:clamp(4rem,9vw,9rem)!important;line-height:.66!important}}
+/* 2 manifesto: left-aligned, real word spacing */
+html body .manifesto>p{text-align:left!important;text-wrap:pretty!important;
+ text-indent:28%!important;word-spacing:.16em!important;
+ letter-spacing:-.01em!important;line-height:1.08!important}
+html body .manifesto>p .loop49-w{display:inline-block!important;
+ margin-right:.24em!important;transform:none!important}
+html body .manifesto>p .script{margin-right:.14em!important}
+/* 3 stats: large thin caps right, taller rows */
+html body .manifesto .stats li{padding:6vh 0!important}
+html body .manifesto .stats strong{font-size:clamp(5rem,12vw,12rem)!important}
+html body .manifesto .stats span{max-width:36ch!important;
+ font-size:clamp(1.05rem,1.7vw,1.7rem)!important;font-weight:500!important;
+ line-height:1.35!important;letter-spacing:0!important}
+/* 4 clean edges */
+html body .rail-nav{opacity:.14!important;transform:scale(.82)!important;
+ transform-origin:center right!important}
+html body .drone-hud{display:none!important}
+html body .backshot__count{white-space:nowrap!important;width:max-content!important;
+ line-height:1!important}
+/* 5 mobile poster */
+@media (max-width:760px){
+ html body .manifesto>p{text-indent:0!important}
+ html body .manifesto .stats span{font-size:1.05rem!important}
+ html body .hero__intro{font-size:1rem!important;line-height:1.5!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-size:13.8vw!important;margin-left:0!important;text-align:center!important}
+ html body .hero__mega .mega-b{font-size:11vw!important;
+  margin:-.14em auto -.08em!important;text-align:center!important}
+ html body .hero .hero__avail{width:100%!important;max-width:92vw!important}
+ html body .hero .hero__avail a{display:block!important;width:max-content!important;
+  max-width:100%!important;white-space:nowrap!important;font-size:.92rem!important}
+ html body .emblem{width:34px!important}}
+@media print{html body .manifesto>p{text-indent:0!important}
+ html body .manifesto .stats span{color:#111!important}}
+</style>
+
+<style id="loop92-fix">
+/* Loop 92 audit correction: hero type still clipped/hidden and
+   the mobile link still word-per-line in the capture.
+   Type layers over the mask (reference script/type sits over
+   its ornament), manifesto words return to plain inline flow
+   so they cannot squeeze/overlap, avail link forced one line. */
+html body .hero__mega{z-index:160!important;pointer-events:none!important}
+html body .manifesto>p{font-size:clamp(1.8rem,3.3vw,3.3rem)!important;
+ text-indent:20%!important;word-spacing:normal!important;
+ max-width:96vw!important}
+html body .manifesto>p .loop49-w,html body .manifesto>p .mw,
+html body .manifesto>p .gx{display:inline!important;margin:0!important;
+ transform:none!important;white-space:normal!important}
+@media (min-width:761px){
+ html body .hero__mega{top:33%!important}
+ html body .hero__mega .mega-a{margin-left:3vw!important;
+  font-size:clamp(4.2rem,10.2vw,10.2rem)!important}
+ html body .hero__mega .mega-c{margin-left:28vw!important;
+  font-size:clamp(4.2rem,10.2vw,10.2rem)!important}
+ html body .hero__mega .mega-b{margin:-.16em 0 -.1em 18vw!important;
+  font-size:clamp(3.6rem,8vw,8rem)!important}
+ html body .hero__intro{top:8vh!important}
+ html body .hero .hero__avail{bottom:16.5vh!important}}
+@media (max-width:760px){
+ html body .manifesto>p{font-size:clamp(1.5rem,7vw,2.1rem)!important;
+  text-indent:0!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-size:13vw!important}
+ html body .hero .hero__avail{display:block!important;width:92vw!important;
+  max-width:92vw!important}
+ html body .hero .hero__avail a{display:block!important;width:100%!important;
+  max-width:100%!important;white-space:nowrap!important;flex-basis:auto!important}
+ html body .hero .hero__avail a .gx,html body .hero .hero__avail a .gx2{
+  display:inline!important;flex:none!important}}
+</style>
 </body>
 </html>

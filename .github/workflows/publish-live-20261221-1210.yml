@@ -1,0 +1,41 @@
+name: Publish live-20261221-1210 website
+
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-live-20261221-1210.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download website.zip from release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download live-20261221-1210 --repo "$GITHUB_REPOSITORY" --pattern "website.zip" --dir /tmp/release --clobber
+          ls -lh /tmp/release
+      - name: Unzip to root
+        run: |
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -q /tmp/release/website.zip -d /tmp/site
+          if [ ! -f /tmp/site/index.html ]; then
+            inner=$(find /tmp/site -maxdepth 2 -name index.html | head -n 1)
+            if [ -n "$inner" ]; then cp -a "$(dirname "$inner")/." /tmp/site/; fi
+          fi
+          test -f /tmp/site/index.html
+          rsync -a --delete --exclude ".git/" --exclude ".github/" --exclude "github-extra/" /tmp/site/ ./
+          ls -la
+      - name: Commit root
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Publish live-20261221-1210 website to root"
+          git push

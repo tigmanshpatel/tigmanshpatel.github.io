@@ -1,0 +1,46 @@
+name: Publish live-20261221-1158 website
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-live-20261221-1158.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download website.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download live-20261221-1158 --repo ${{ github.repository }} --pattern website.zip --dir /tmp/release
+      - name: Replace root website
+        run: |
+          mkdir -p /tmp/site
+          unzip -q /tmp/release/website.zip -d /tmp/site
+          if [ ! -f /tmp/site/index.html ]; then
+            inner="$(find /tmp/site -mindepth 2 -maxdepth 2 -name index.html -print -quit)"
+            if [ -n "$inner" ]; then
+              src="$(dirname "$inner")"
+              mkdir -p /tmp/site-root
+              cp -a "$src"/. /tmp/site-root/
+              rm -rf /tmp/site
+              mv /tmp/site-root /tmp/site
+            fi
+          fi
+          test -f /tmp/site/index.html
+          rsync -a --delete --exclude '.git/' --exclude '.github/' /tmp/site/ ./
+      - name: Commit root website
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish live-20261221-1158 website to root"
+          git push

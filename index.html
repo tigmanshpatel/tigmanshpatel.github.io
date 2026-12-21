@@ -21526,5 +21526,88 @@ html body #work .work__skip{background:transparent!important;
   font-size:.9rem!important;line-height:1.55!important;z-index:170!important;
   text-shadow:0 1px 12px rgba(0,0,0,.9)!important}}
 </style>
+
+<style id="loop94-top5-again">
+/* Loop 94 — top-5 differences vs the reference, again (Loop 93
+   desktop/mobile capture re-read against the 7-screen reference).
+   Own media, words and free fonts only; content, pricing, links
+   and mask behaviour untouched. CSS only, no JS.
+   1) HERO TYPE TOO NARROW, FIELD TOO RED: BUILDING/SYSTEMS
+      spanned barely half the frame over a glowing red radial,
+      script "daily" small between them. Reference: pure black
+      field, grotesque lines span ~85% of the width, script
+      word huge across the middle overlapping both lines.
+   2) CORNER CLUTTER: intro, roles, availability, build-log,
+      sound and a boxed WhatsApp button all compete at reading
+      size. Reference corners hold only emblem, nav columns and
+      tiny ticks — everything else is quiet or absent.
+   3) MANIFESTO CRAMPED, FLAME A STRIP: statement sat small at
+      the top with the torn flame as a thin band right under
+      it and a black gap below. Reference: statement lines run
+      edge to edge, vast black breathing room, flame edge
+      rises into the red field with no gap.
+   4) STATS CAPTIONS SMALL, ORNAMENT PALE: right-hand caps
+      were thin and small, numerals inset, pale starburst
+      glowing white at centre. Reference: bold black caps at
+      the far right, script numerals cropped at the left edge,
+      ornament dark, rows a full half-screen tall.
+   5) MOBILE INTRO OVERSIZED: intro copy filled the top third
+      at display size and the bottom stack crowded the bar.
+      Reference language is one poster: quiet intro, mega type
+      dominant, chrome minimal. */
+/* 1 hero: pure black, type spans the frame, script at scale */
+html body .hero{background:#000!important}
+html body .hero__portrait img{filter:saturate(.96) contrast(1.04) brightness(1.02)!important}
+@media (min-width:761px){
+ html body .hero__mega{top:24%!important;width:100%!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-size:clamp(5.4rem,13.2vw,13.2rem)!important;line-height:.96!important;
+  letter-spacing:-.015em!important}
+ html body .hero__mega .mega-b{font-size:clamp(4.8rem,11.5vw,11.5rem)!important;
+  margin-top:-.26em!important;margin-bottom:-.2em!important;line-height:.6!important}}
+/* 2 quiet corners */
+html body .hero__roles{font-size:.72rem!important;letter-spacing:.22em!important;
+ line-height:2.1!important;opacity:.88!important}
+html body .hero .hero__avail{font-size:.8rem!important;opacity:.92!important}
+html body .hero__log{font-size:.66rem!important;letter-spacing:.3em!important;
+ opacity:.75!important}
+html body .sound{font-size:.66rem!important;letter-spacing:.3em!important;
+ opacity:.75!important}
+html body .wa-float{padding:.62rem 1.05rem!important;font-size:.78rem!important;
+ letter-spacing:.14em!important}
+/* 3 manifesto: edge-to-edge statement, breathing room, no gap */
+@media (min-width:761px){
+ html body .manifesto{padding-top:14vh!important}
+ html body .manifesto>p{font-size:clamp(2.2rem,3.9vw,3.9rem)!important;
+  line-height:1.12!important;max-width:100%!important}
+ html body .manifesto__tear{height:42vh!important;margin-top:16vh!important;
+  margin-bottom:-1px!important}}
+/* 4 stats: bold caps right, numerals to the edge, dark ornament */
+html body .manifesto .stats::after{opacity:.12!important;
+ filter:brightness(.3) saturate(1.4)!important}
+@media (min-width:761px){
+ html body .manifesto .stats li{min-height:46vh!important;padding:7vh 0!important}
+ html body .manifesto .stats strong{margin-left:-.35em!important;
+  font-size:clamp(6rem,13.5vw,13.5rem)!important}
+ html body .manifesto .stats span{font-size:clamp(1.3rem,2vw,2rem)!important;
+  font-weight:700!important;line-height:1.3!important;max-width:24ch!important;
+  justify-self:end!important}}
+/* bottom bar reads on the flat field, marks at reference scale */
+html body .bottombar{font-weight:600!important}
+html body .bottombar .x::after{font-size:1.6rem!important}
+/* 5 mobile poster: quiet intro, dominant mega, calm stack */
+@media (max-width:760px){
+ html body .hero__intro{font-size:.98rem!important;line-height:1.55!important;
+  max-width:34ch!important}
+ html body .hero__log{font-size:.62rem!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-size:15.5vw!important;line-height:.98!important}
+ html body .hero__mega .mega-b{font-size:13.5vw!important;
+  margin:-.24em auto -.18em!important}
+ html body .hero .hero__avail{font-size:.78rem!important}
+ html body .wa-float{padding:.55rem .9rem!important;font-size:.72rem!important}
+ html body .manifesto .stats span{font-size:1.02rem!important;font-weight:700!important}}
+@media print{html body .hero{background:#fff!important}}
+</style>
 </body>
 </html>

@@ -19282,5 +19282,169 @@ var t=setInterval(function(){
  html body .hero>.hero__avail a{position:relative;z-index:196;
   display:inline-block;padding:.15rem 0!important;min-height:0!important}}
 </style>
+<style id="loop54-top5-again">
+/* Loop 54 — top-5 differences vs the reference videos, again.
+   Original media/words/fonts only; mask, counter-zoom, content,
+   pricing and links untouched.
+   1) SERVICES GRID + GROWING PREVIEW: reference has a precise red
+      construction grid, glowing script centre, and a small orange
+      preview that grows as the scene travels. Grid restored, preview
+      now scales with scroll progress (JS var below).
+   2) FALL PANEL: reference is a bright orange-red panel between thin
+      white-hot torn edges, small floating figure, sentence clear at
+      left. Panel brightened, figure/text guaranteed present, edges
+      thinned and lit; text fades through with travel.
+   3) WORK IMAGE RISE: reference image rises centred through a dark
+      textured field while its label fades in beside it; ours let the
+      ghost script dominate and the image could read absent. Ghost
+      recedes, active image/text stay present and lit.
+   4) CERTIFICATES RED ROOM: reference cards glow over a perspective
+      floor grid. Floor grid + travelling glow added.
+   5) FINALE HORIZON: reference ends on a black-to-red horizon with a
+      giant script line moving behind the glowing emblem. Horizon,
+      marquee drift and emblem glow strengthened. */
+/* 1 services construction grid + growing preview */
+html body #servicesPin{
+ background:
+  radial-gradient(72% 58% at 50% 46%,rgba(248,16,5,.20),transparent 68%),
+  linear-gradient(rgba(248,16,5,.20) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(248,16,5,.20) 1px,transparent 1px),
+  linear-gradient(32deg,transparent 49.85%,rgba(248,16,5,.34) 50%,transparent 50.15%),
+  linear-gradient(-32deg,transparent 49.85%,rgba(248,16,5,.34) 50%,transparent 50.15%),
+  radial-gradient(90% 80% at 50% 50%,#1c0100 0%,#070000 62%,#000 100%)!important;
+ background-size:auto,72px 72px,72px 72px,100% 100%,100% 100%,auto!important}
+html body #svcGiant{text-shadow:0 0 18px rgba(255,120,70,.85),0 0 64px rgba(248,16,5,.72),0 4px 30px rgba(0,0,0,.75)!important}
+html body .l52-svc-card{
+ background:radial-gradient(82% 82% at 50% 38%,#ff5a1f 0%,#c40a02 48%,#2a0100 100%)!important;
+ transform:translate(-50%,-50%) scale(calc(.80 + var(--l54-svc,0)*.34))!important;
+ box-shadow:0 34px 90px rgba(0,0,0,.72),0 0 calc(26px + var(--l54-svc,0)*54px) rgba(255,90,40,.62)!important}
+html body .l52-svc-card.is-on{opacity:.96!important}
+/* 2 fall bright panel, floating figure, white-hot tears, fading text */
+html body #fall{
+ background:radial-gradient(88% 72% at 50% 44%,#ff4a16 0%,#d90700 42%,#7d0300 76%,#160000 100%)!important}
+html body #fall .fall__legacy{top:50%!important;opacity:.20!important;
+ color:#ffd9c9!important;text-shadow:0 0 54px rgba(255,150,90,.55)}
+html body #fall .fall__figure{opacity:1!important;visibility:visible!important;
+ width:min(270px,34vw)!important;
+ animation:l54Float 5.6s ease-in-out infinite alternate}
+html body #fall .fall__figure img{opacity:1!important;
+ filter:brightness(.72) contrast(1.18) drop-shadow(0 30px 42px rgba(0,0,0,.62))!important}
+html body #fall .fall__a,html body #fall .fall__b{
+ opacity:calc(.18 + var(--l54-fall,1)*.82)!important;
+ filter:blur(calc((1 - var(--l54-fall,1))*5px));
+ text-shadow:0 2px 22px rgba(60,0,0,.72)}
+html body #fall .fall__tear,html body .manifesto__tear,html body .edge{
+ filter:brightness(1.28) drop-shadow(0 -3px 12px rgba(255,190,140,.82)) drop-shadow(0 5px 18px rgba(255,80,35,.55))!important}
+@keyframes l54Float{from{transform:translateY(-1.4vh) rotate(-1deg)}to{transform:translateY(1.7vh) rotate(1deg)}}
+/* 3 work dark textured field, image present, ghost recedes */
+html body #work{background:
+ radial-gradient(70% 52% at 50% 48%,rgba(160,5,0,.30),transparent 70%),
+ linear-gradient(rgba(248,16,5,.055) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(248,16,5,.055) 1px,transparent 1px),
+ #030000!important;background-size:auto,64px 64px,64px 64px,auto!important}
+html body #work .work__ghost{opacity:.15!important}
+html body #work .project.is-active .project__img{opacity:1!important;visibility:visible!important;
+ box-shadow:0 38px 96px rgba(0,0,0,.78),0 0 46px rgba(248,16,5,.34)}
+html body #work .project.is-active .project__img img{opacity:1!important;
+ filter:brightness(1.08) saturate(1.12) contrast(1.04)}
+html body #work .project.is-active .project__text{opacity:1!important;visibility:visible!important}
+html body #work .project:not(.is-active) .project__text{opacity:.22!important}
+/* 4 certificates perspective floor + travelling glow */
+html body .certs{background:linear-gradient(180deg,#050000 0%,#6d0200 34%,#a80400 64%,#160000 100%)!important}
+html body .certs__terrain{opacity:.72!important;
+ background:
+  linear-gradient(rgba(255,120,80,.34) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,120,80,.30) 1px,transparent 1px),
+  radial-gradient(70% 90% at 50% 0%,rgba(255,90,40,.34),transparent 70%)!important;
+ background-size:54px 34px,54px 34px,auto!important;
+ transform:perspective(760px) rotateX(58deg)!important;transform-origin:50% 0!important}
+html body .cert{filter:brightness(calc(.92 + var(--l54-cert,0)*.28)) saturate(1.08);
+ box-shadow:0 38px 88px rgba(0,0,0,.68),0 0 calc(24px + var(--l54-cert,0)*46px) rgba(255,120,80,.52)!important}
+html body .certs__title .script{text-shadow:0 0 42px rgba(255,90,45,.72)}
+/* 5 finale horizon, script drift, emblem glow */
+html body #contact{background:linear-gradient(180deg,#000 0%,#180100 46%,#5c0200 78%,#b00500 100%)!important}
+html body .site-footer{background:linear-gradient(180deg,transparent 0%,rgba(92,2,0,.55) 58%,rgba(176,5,0,.92) 100%)!important}
+html body .footer__marquee .marq-text{animation:l54ScriptDrift 16s ease-in-out infinite alternate;
+ text-shadow:0 0 20px rgba(255,110,65,.72),0 0 58px rgba(248,16,5,.58)!important}
+html body .footer-monster,html body .footer-model{
+ filter:drop-shadow(0 0 34px rgba(255,80,40,.72)) drop-shadow(0 26px 48px rgba(0,0,0,.72))!important;
+ animation:l54Float 6.4s ease-in-out infinite alternate}
+html body .contact__title{opacity:calc(.30 + var(--l54-end,1)*.70)!important;
+ filter:blur(calc((1 - var(--l54-end,1))*4px))}
+@keyframes l54ScriptDrift{from{transform:translateX(-2.5%)}to{transform:translateX(2.5%)}}
+@media (max-width:760px){
+ html body #servicesPin{background-size:auto,44px 44px,44px 44px,100% 100%,100% 100%,auto!important}
+ html body #fall .fall__figure{width:min(210px,52vw)!important}
+ html body .certs__terrain{background-size:38px 26px,38px 26px,auto!important}}
+@media (prefers-reduced-motion:reduce){
+ html body #fall .fall__figure,html body .footer__marquee .marq-text,
+ html body .footer-monster,html body .footer-model{animation:none!important}
+ html body #fall .fall__a,html body #fall .fall__b,html body .contact__title{
+  opacity:1!important;filter:none!important}}
+@media print{
+ html body #servicesPin,html body #fall,html body #work,html body .certs,
+ html body #contact,html body .site-footer{background:#fff!important}
+ html body #fall .fall__a,html body #fall .fall__b,html body .contact__title{
+  opacity:1!important;filter:none!important}}
+</style>
+<script>
+/* Loop 54: one rAF-throttled scrubber drives the five scene vars.
+   Transform/opacity/filter only; no layout writes in the loop. */
+(function(){
+"use strict";
+var root=document.documentElement;
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var scenes=[
+ ["--l54-svc",document.getElementById("services")],
+ ["--l54-fall",document.getElementById("fall")],
+ ["--l54-cert",document.getElementById("certificates")],
+ ["--l54-end",document.getElementById("contact")]
+];
+function clamp(v){return Math.max(0,Math.min(1,v));}
+function centreProgress(el){
+ if(!el)return 1;
+ var r=el.getBoundingClientRect(),vh=innerHeight||1;
+ var d=Math.abs((r.top+r.height/2)-vh/2);
+ return clamp(1-d/(vh*0.95));
+}
+function travelProgress(el){
+ if(!el)return 0;
+ var r=el.getBoundingClientRect(),vh=innerHeight||1;
+ return clamp((vh-r.top)/(vh+Math.min(r.height,vh*1.4)));
+}
+var ticking=false;
+function update(){
+ ticking=false;
+ if(reduced){
+  scenes.forEach(function(s){root.style.setProperty(s[0],"1");});
+  return;
+ }
+ root.style.setProperty("--l54-svc",travelProgress(scenes[0][1]).toFixed(3));
+ root.style.setProperty("--l54-fall",centreProgress(scenes[1][1]).toFixed(3));
+ root.style.setProperty("--l54-cert",centreProgress(scenes[2][1]).toFixed(3));
+ root.style.setProperty("--l54-end",centreProgress(scenes[3][1]).toFixed(3));
+ var stage=document.getElementById("workStage");
+ if(stage&&!stage.querySelector(".project.is-active")){
+  var first=stage.querySelector(".project");
+  if(first)first.classList.add("is-active");
+ }
+}
+function request(){
+ if(!ticking){ticking=true;requestAnimationFrame(update);}
+}
+addEventListener("scroll",request,{passive:true});
+addEventListener("resize",request,{passive:true});
+update();
+})();
+</script>
+<style id="loop54b-mobile-mega-fit">
+/* Loop 54b: mobile BUILDING/SYSTEMS fit inside the viewport. */
+@media (max-width:760px){
+ body>.hero__mega{left:3.5vw!important;right:3.5vw!important;max-width:93vw!important;overflow:visible!important}
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{
+  font-size:13.6vw!important;letter-spacing:-.045em!important;white-space:nowrap!important}
+ body>.hero__mega .mega-b{font-size:11vw!important}
+}
+</style>
 </body>
 </html>

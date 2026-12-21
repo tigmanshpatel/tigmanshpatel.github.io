@@ -19853,5 +19853,102 @@ html body .hero__avail{border-top-color:rgba(255,255,255,.28)!important}
   max-width:36ch!important}}
 @media print{html body .emblem img{filter:none!important}}
 </style>
+<style id="loop64-top5-again">
+/* Loop 64 — top-5 differences vs reference screens, again.
+   Own media/words/fonts only; mask counter-zoom, portrait lock,
+   content, pricing, links untouched. CSS only, no new JS.
+   1) HERO TYPE: reference mega lines are tight grotesque uppercase
+      (Inter Tight, free match), not serif. Mega returns to grotesque,
+      tighter tracking, poster scale edge-to-edge.
+   2) SCRIPT WORD: reference script word is huge, riding over the
+      middle of the mega lines; ours was small. "daily" scaled up,
+      offset left, tilted, white on the red field.
+   3) HERO CHROME CLUTTER: reference field is near-empty; ours intro
+      + availability + sound/WhatsApp shouted. Same words/links,
+      set smaller and quieter like reference corner copy.
+   4) EMBLEM + LOGO: reference emblem is quiet line work top-left;
+      ours glowed. Emblem smaller, no glow; logo set in grotesque
+      small caps with the script word.
+   5) BOTTOM BAR: reference bar is a thin transparent strip over the
+      field; ours was a solid black band. Transparent gradient,
+      smaller type, safe-area padding kept. */
+/* 1 grotesque mega */
+body>.hero__mega .mega-a,body>.hero__mega .mega-c{
+ font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif!important;
+ font-weight:500!important;font-size:13.2vw!important;
+ letter-spacing:-.045em!important;line-height:.92!important;color:#fff!important}
+/* 2 script word huge over the middle */
+body>.hero__mega .mega-b{
+ font-size:9.5vw!important;line-height:.7!important;
+ transform:translate(-14%,.10em) rotate(-4deg)!important;
+ color:#fff!important;opacity:.97!important;
+ text-shadow:0 0 22px rgba(255,90,50,.9),0 4px 24px rgba(70,0,0,.8)!important}
+/* 3 quiet corner copy, same words/links */
+html body .hero__intro{font-size:.92rem!important;line-height:1.5!important;
+ max-width:30ch!important;font-weight:400!important}
+html body .hero__avail{font-size:.8rem!important;letter-spacing:.04em!important}
+html body .sound-toggle,html body .wa-float{font-size:.78rem!important;opacity:.92}
+/* 4 quiet emblem + grotesque logo */
+html body .emblem{width:46px!important}
+html body .emblem img{filter:brightness(1.1) saturate(1.1)!important}
+html body .topbar__logo{font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif!important;
+ font-size:.95rem!important;letter-spacing:.06em!important;text-transform:uppercase}
+/* 5 thin transparent bottom bar */
+html body .bottombar{background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))!important;
+ font-size:.82rem!important;
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+@media (max-width:760px){
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{font-size:15.5vw!important}
+ body>.hero__mega .mega-b{font-size:12vw!important;transform:translate(-8%,.10em) rotate(-4deg)!important}
+ html body .emblem{width:38px!important}
+ html body .hero__intro{font-size:.95rem!important;max-width:34ch!important}}
+@media (prefers-reduced-motion:reduce){
+ body>.hero__mega .mega-b{transform:none!important}}
+@media print{
+ body>.hero__mega .mega-a,body>.hero__mega .mega-b,body>.hero__mega .mega-c{color:#111!important}
+ html body .emblem img{filter:none!important}}
+</style>
+<style id="loop65-top5-again">
+/* Loop 65 — top-5 differences, again (after re-capturing Loop 64).
+   Own media/words/fonts only; mask counter-zoom, portrait lock,
+   content, pricing, links untouched. CSS only, no new JS.
+   1) INTRO OBSCURED: Loop 64 grotesque BUILDING covered the intro's
+      last lines. Mega stack lowered, intro raised above it with a
+      soft shadow so every word stays readable.
+   2) SCRIPT WORD: reference script is poster-scale; "daily" still
+      read small (script x-height). Scaled up, offset further left.
+   3) DARK BANDS: reference field is flat edge to edge; ours top and
+      bottom gradient bands still showed. Overlay softened again.
+   4) MOBILE POSTER: reference mobile type fills the width with the
+      script riding over it; ours daily was tiny and intro ran long.
+      Mobile mega/script up, intro set tighter.
+   5) BOTTOM BAR TEXTURE: reference bar is a plain strip; ours flame
+      texture fought TENSION/IMMERSION/IMPACT. Bar plain dark,
+      availability rule shortened/faded. */
+/* 1 mega lower, intro above it */
+body>.hero__mega{top:35vh!important}
+html body .hero__intro{z-index:70!important;position:absolute!important;
+ text-shadow:0 2px 16px rgba(80,0,0,.85)!important}
+/* 2 script poster-scale */
+body>.hero__mega .mega-b{font-size:11vw!important;
+ transform:translate(-18%,.12em) rotate(-4deg)!important}
+/* 3 flatter field */
+html body .hero::after{
+ background:linear-gradient(180deg,rgba(0,0,0,.08),transparent 20%,
+  transparent 80%,rgba(0,0,0,.20))!important}
+/* 5 plain bar, quiet rule */
+html body .bottombar{background:rgba(12,0,0,.88)!important}
+html body .hero__avail{border-top-color:rgba(255,255,255,.22)!important}
+@media (max-width:760px){
+ body>.hero__mega{top:38svh!important}
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{font-size:14.5vw!important}
+ body>.hero__mega .mega-b{font-size:13.5vw!important;
+  transform:translate(-10%,.12em) rotate(-4deg)!important}
+ html body .hero__intro{font-size:.92rem!important;line-height:1.48!important;
+  max-width:36ch!important}}
+@media (prefers-reduced-motion:reduce){
+ body>.hero__mega .mega-b{transform:none!important}}
+@media print{html body .hero__intro{text-shadow:none!important}}
+</style>
 </body>
 </html>

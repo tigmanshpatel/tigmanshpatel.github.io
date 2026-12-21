@@ -21181,5 +21181,147 @@ html body .reveal,html body [data-reveal]{opacity:1!important;visibility:visible
  html body .manifesto .stats{background:#fff!important}
  html body .hero__roles{position:static!important;color:#111!important}}
 </style>
+
+<style id="loop88-top5-again">
+/* Loop 88 — top-5 differences vs the reference, again (Loop 87
+   capture re-read against the 8 reference screens). Own media,
+   words and free fonts only; content, pricing, links and mask
+   behaviour untouched. CSS only, no JS.
+   1) HERO FIELD FLAT DARK: uniform maroon with a visible dark
+      rectangle around the head. Reference: saturated red field,
+      bright at right, dark at left, portrait melting into it.
+   2) MEGA STACKED + DAILY BURIED: BUILDING/SYSTEMS centred in
+      frame, script word hidden behind the mask. Reference: one
+      huge line bleeding off both edges, script clear of the face.
+   3) CORNER CHROME CLUTTER: roles wrapped word-per-line, five-
+      line availability block, big white emblem, plain WhatsApp
+      text, x marks in the bottom bar. Reference: three clean
+      role lines, tiny emblem, bordered connect chip, + marks.
+   4) MANIFESTO GLOW + STATS GRID: glowing statement, stats in a
+      cramped 2x2 grid. Reference: flat red caps on black, then
+      one column of giant black script numerals on flat red with
+      small black caps at the far right and vast empty field.
+   5) SERVICE TILES NEON: orange glowing icons on rounded cards.
+      Reference language is flat red/black/white, thin lines. */
+/* 1 hero field + portrait melt */
+html body .hero{background:radial-gradient(85% 90% at 82% 30%,#f01408 0%,#d80f05 34%,#a80c04 58%,#5c0602 82%,#2a0201 100%)!important}
+html body .hero__portrait img{
+ -webkit-mask-image:radial-gradient(ellipse 78% 66% at 50% 42%,#000 58%,rgba(0,0,0,.6) 80%,transparent 97%)!important;
+ mask-image:radial-gradient(ellipse 78% 66% at 50% 42%,#000 58%,rgba(0,0,0,.6) 80%,transparent 97%)!important;
+ filter:saturate(.92) contrast(1.05) drop-shadow(0 30px 60px rgba(46,3,1,.45))!important}
+html body .hero__portrait::before,html body .hero__portrait::after{display:none!important}
+/* 2 mega bleed, daily clear of the face */
+@media (min-width:761px){
+ html body .hero__mega{top:36%!important}
+ html body .hero__mega .mega-a{margin-left:-3.5vw!important}
+ html body .hero__mega .mega-c{margin-left:16vw!important}
+ html body .hero__mega .mega-b{margin:-.14em 0 -.08em 9vw!important;color:#fff!important}}
+/* 3 corner chrome */
+html body .emblem{width:30px!important;opacity:.85!important}
+@media (min-width:761px){
+ html body .hero__roles{width:max-content!important;max-width:44vw!important;
+  bottom:12vh!important;font-size:.92rem!important;letter-spacing:.02em!important;line-height:1.55!important}
+ html body .hero__avail{bottom:5.5vh!important;max-width:34ch!important;
+  font-size:.72rem!important;line-height:1.65!important;letter-spacing:.06em!important}
+ html body .hero__avail b,html body .hero__avail span,html body .hero__avail a{display:inline!important}
+ html body .hero__avail span::before{content:" — "!important}}
+html body .wa-float{border:1px solid rgba(255,255,255,.55)!important;border-radius:2px!important;
+ background:rgba(20,0,0,.35)!important;padding:.45rem .8rem .45rem .5rem!important;gap:.6rem!important}
+html body .wa-float img{display:block!important;width:30px!important;height:34px!important;object-fit:cover!important}
+html body .bottombar{background:#000!important;opacity:1!important;letter-spacing:.06em!important;
+ font-size:.8rem!important;font-weight:500!important;text-transform:uppercase!important}
+html body .bottombar .x{font-size:0!important}
+html body .bottombar .x::after{content:"+"!important;font-size:1.05rem!important;font-weight:300!important;color:#fff!important}
+html body .rail-nav{opacity:.35!important}
+/* 4 flat manifesto + single-column stats */
+html body .manifesto>p{text-shadow:none!important;filter:none!important;
+ font-size:clamp(1.9rem,3.9vw,3.9rem)!important;text-indent:16%!important}
+html body .manifesto .stats{background:#c00d06!important;grid-template-columns:1fr!important;
+ gap:0!important;padding:7vh var(--pad) 9vh!important;margin-inline:calc(-1 * var(--pad))!important}
+html body .manifesto .stats li{display:grid!important;grid-template-columns:1fr 1fr!important;
+ align-items:center!important;gap:2rem!important;padding:4.5vh 0!important;
+ border-top:1px solid rgba(0,0,0,.5)!important;min-height:0!important}
+html body .manifesto .stats li::before{display:none!important;content:none!important}
+html body .manifesto .stats strong{font-family:var(--font-script)!important;font-weight:400!important;
+ font-size:clamp(4.5rem,10.5vw,10.5rem)!important;line-height:.9!important;color:#0d0000!important;text-shadow:none!important}
+html body .manifesto .stats span{justify-self:end!important;text-align:left!important;max-width:30ch!important;
+ color:#160000!important;font-size:clamp(.85rem,1.15vw,1.05rem)!important;line-height:1.5!important}
+/* 5 service tiles flat */
+html body #services .tile{background:#050000!important;border:1px solid rgba(212,0,0,.5)!important;
+ border-radius:0!important;box-shadow:none!important}
+html body #services .tile img{filter:grayscale(1) contrast(1.3) brightness(.92) sepia(1) hue-rotate(-48deg) saturate(3.6)!important}
+@media (max-width:760px){
+ html body .manifesto>p{text-indent:0!important}
+ html body .manifesto .stats li{grid-template-columns:1fr!important;gap:.4rem!important;padding:3.5vh 0!important}
+ html body .manifesto .stats span{justify-self:start!important}
+ html body .emblem{width:24px!important}}
+@media print{html body .manifesto .stats{background:#fff!important}
+ html body .manifesto .stats strong,html body .manifesto .stats span{color:#111!important}}
+</style>
+
+<style id="loop89-top5-again">
+/* Loop 89 — again, fixing Loop 88 capture: portrait still a
+   hard dark rectangle, roles wrapped word-per-line, availability
+   dashed and buried under SYSTEMS, BUILDING bled too far. */
+/* portrait melt: no figure box, screen-blend the black ground
+   into the red field, tighter feathered mask */
+html body .hero__portrait{background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+html body .hero__portrait img{mix-blend-mode:screen!important;
+ -webkit-mask-image:radial-gradient(ellipse 64% 60% at 50% 42%,#000 55%,rgba(0,0,0,.55) 78%,transparent 94%)!important;
+ mask-image:radial-gradient(ellipse 64% 60% at 50% 42%,#000 55%,rgba(0,0,0,.55) 78%,transparent 94%)!important;
+ filter:saturate(1.02) contrast(1.04) brightness(1.02)!important}
+html body .hero__portrait.media::after,html body .hero__portrait.media::before{display:none!important;content:none!important}
+/* mega: bleed less, clear of corner copy */
+@media (min-width:761px){
+ html body .hero__mega{left:0!important;right:0!important;width:100vw!important;top:33%!important}
+ html body .hero__mega .mega-a{margin-left:-.6vw!important;font-size:clamp(5rem,12.6vw,12.6rem)!important}
+ html body .hero__mega .mega-c{margin-left:19vw!important;font-size:clamp(5rem,12.6vw,12.6rem)!important}}
+/* roles: three clean lines, word-split spans inline */
+html body .hero .hero__roles>span{display:block!important;white-space:nowrap!important;text-align:right!important}
+html body .hero .hero__roles span span{display:inline!important;white-space:nowrap!important}
+@media (min-width:761px){html body .hero .hero__roles{width:max-content!important;min-width:19ch!important}}
+/* availability: one quiet block above the mega, no stray dashes */
+html body .hero .hero__avail a span::before,html body .hero .hero__avail b span::before{content:none!important}
+html body .hero .hero__avail>span::before{content:" — "!important}
+@media (min-width:761px){
+ html body .hero .hero__avail{position:absolute!important;left:var(--pad)!important;bottom:9vh!important;
+  z-index:12!important;max-width:38ch!important;font-size:.7rem!important;line-height:1.7!important;
+  text-shadow:0 1px 14px rgba(40,0,0,.95)!important}
+ html body .hero .hero__avail b,html body .hero .hero__avail>span,html body .hero .hero__avail a{display:inline!important}
+ html body .hero .hero__avail a{white-space:nowrap!important}}
+/* emblem + connect chip + bottom marks */
+html body .emblem{width:28px!important}
+html body .emblem img{width:100%!important;height:auto!important}
+html body .wa-float img{filter:none!important;object-position:center 12%!important}
+html body .bottombar .x::before{display:none!important;content:none!important}
+html body .bottombar .x::after{content:"+"!important;font-size:1.15rem!important}
+@media print{html body .hero__portrait img{mix-blend-mode:normal!important}}
+</style>
+
+<style id="loop90-top5-again">
+/* Loop 90 — again: blend on the figure itself (img blend was
+   trapped in the figure stacking context), availability as a
+   plain block clear of the sound control. */
+html body .hero__portrait{mix-blend-mode:screen!important;
+ -webkit-mask-image:radial-gradient(ellipse 66% 62% at 50% 42%,#000 56%,rgba(0,0,0,.55) 79%,transparent 95%)!important;
+ mask-image:radial-gradient(ellipse 66% 62% at 50% 42%,#000 56%,rgba(0,0,0,.55) 79%,transparent 95%)!important}
+html body .hero .hero__avail{display:block!important}
+html body .hero .hero__avail a{flex-basis:auto!important}
+@media (min-width:761px){
+ html body .hero .hero__avail{bottom:13.5vh!important;max-width:32ch!important}
+ html body .sound{bottom:4.5vh!important}}
+@media (max-width:760px){
+ html body .hero .hero__avail{max-width:78vw!important}}
+@media print{html body .hero__portrait{mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}}
+</style>
+
+<style id="loop91-top5-again">
+/* Loop 91 — again: availability copy and services link separated,
+   sound control clear of both and of the bottom bar. */
+html body .hero .hero__avail a{display:block!important;margin-top:.55em!important;white-space:nowrap!important}
+@media (min-width:761px){
+ html body .hero .hero__avail{bottom:15vh!important}
+ html body .sound{bottom:6.5vh!important;left:var(--pad)!important}}
+</style>
 </body>
 </html>

@@ -1,0 +1,31 @@
+name: Publish live-20261221-1326
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-live-20261221-1326.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release archive to site root
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download live-20261221-1326 --pattern website.zip
+          mkdir -p /tmp/site
+          unzip -q website.zip -d /tmp/site
+          test -f /tmp/site/index.html
+          rsync -a --delete --exclude=.git --exclude=.github /tmp/site/ ./
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish live-20261221-1326"
+          git push

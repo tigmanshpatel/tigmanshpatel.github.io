@@ -21071,5 +21071,115 @@ html body #work .project.is-active{position:absolute!important;inset:0!important
 html body #work .project.is-active .project__img,html body #work .project.is-active .project__text{clip-path:none!important;translate:none!important;scale:none!important;transform:none!important}
 html body #services .tile img{filter:brightness(1.35) contrast(1.15) saturate(1.45) hue-rotate(-40deg)!important}
 </style>
+<style id="loop87-top5-again">
+/* Loop 87 — top-5 differences vs the reference, again (fresh
+   8-screen reference capture + Loop 86 capture re-read).
+   Own media/words/free fonts only; content, pricing, links,
+   mask behaviour untouched. CSS only, no JS.
+   1) HERO SERIF + SMALL HEAD: BUILDING/SYSTEMS sat indented in
+      a serif at half frame, head shrunk to a masked blob,
+      "daily" over the intro. Reference: thin white grotesque
+      bleeding edge to edge across a huge centred head, intro
+      clear top-left, roles bottom-right.
+   2) MANIFESTO/STATS MUDDY: statement small on maroon, stats
+      cramped white-on-dark. Reference: huge red caps edge to
+      edge on pure black over a tall flame, then flat saturated
+      red stats — giant black script numerals, black caps right.
+   3) SERVICE TILES PURPLE: neon pink/purple icons broke the
+      red/black/white lock. Red duotone grade, black tiles.
+   4) WORK STAGE BLANK: flat red field, controls only, title
+      clipped at the frame edge. Stage, pin and active project
+      held present with real height; image up, copy faded in.
+   5) BOXED FALL + BLACK VOID: backshot sat in an inset panel
+      over empty maroon and every scene below Work rendered
+      black. Full-bleed fall, plain caption, reveal failsafe
+      so no scene ever sits blank. */
+/* 1 hero: edge-bleed grotesque, huge centred head */
+@media (min-width:761px){
+ html body .hero__mega{top:34%!important;left:-2vw!important;right:-2vw!important;
+  width:104vw!important;text-align:left!important;overflow:visible!important;z-index:3!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif!important;
+  font-weight:300!important;font-size:clamp(5rem,13.5vw,13.5rem)!important;
+  line-height:.92!important;letter-spacing:-.03em!important;color:#fff!important;
+  max-width:none!important;white-space:nowrap!important}
+ html body .hero__mega .mega-b{align-self:flex-start!important;
+  margin:-.16em 0 -.1em 34vw!important;
+  font-size:clamp(3rem,6.5vw,6.5rem)!important;line-height:.7!important;
+  transform:rotate(-3deg)!important;color:#fff!important;
+  text-shadow:0 2px 26px rgba(70,0,0,.8)!important}
+ html body .hero__intro{top:9vh!important;left:var(--pad)!important;
+  max-width:31ch!important;z-index:6!important;font-size:.95rem!important;line-height:1.5!important}
+ html body .hero__avail{position:absolute!important;left:var(--pad)!important;bottom:3.5vh!important;max-width:27ch!important}
+ html body .hero__roles{position:absolute!important;right:var(--pad)!important;
+  bottom:9vh!important;z-index:6!important;display:flex!important;
+  flex-direction:column!important;align-items:flex-end!important;gap:.15rem!important;
+  text-align:right!important;color:#fff!important;opacity:1!important;
+  visibility:visible!important;font-size:.95rem!important;letter-spacing:.04em!important;
+  text-transform:uppercase!important;text-shadow:0 1px 14px rgba(60,0,0,.9)!important}
+ html body .hero__portrait{left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;width:min(46vw,660px)!important;
+  height:102svh!important;bottom:-8svh!important;z-index:2!important;
+  opacity:1!important;mix-blend-mode:normal!important}
+ html body .hero__portrait img{width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center 4%!important;
+  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 44%,#000 52%,rgba(0,0,0,.55) 72%,transparent 92%)!important;
+  mask-image:radial-gradient(ellipse 62% 58% at 50% 44%,#000 52%,rgba(0,0,0,.55) 72%,transparent 92%)!important;
+  filter:saturate(.95) contrast(1.06) drop-shadow(0 34px 70px rgba(46,3,1,.65))!important}
+ html body .hero__content{position:relative!important;z-index:8!important}
+ html body .hero__intro,html body .hero__avail{z-index:9!important;
+  text-shadow:0 1px 16px rgba(50,0,0,.95),0 0 34px rgba(50,0,0,.8)!important}
+ html body .hero__roles span{white-space:nowrap!important}}
+/* 2 manifesto on black, stats flat red with black script */
+html body .manifesto{background:#000!important}
+html body .manifesto>p{color:#e8110c!important;text-transform:uppercase!important;
+ font-size:clamp(2rem,4.3vw,4.3rem)!important;line-height:1.06!important;
+ max-width:98vw!important}
+html body .manifesto>p .script{color:#e8110c!important;text-transform:none!important}
+html body .manifesto .stats{background:#b30d08!important}
+html body .manifesto .stats li{border-top:1px solid rgba(0,0,0,.45)!important}
+html body .manifesto .stats strong{color:#0d0000!important}
+html body .manifesto .stats span{color:#160000!important;font-weight:600!important;
+ text-transform:uppercase!important;letter-spacing:.02em!important}
+/* 3 service tiles: red duotone, no purple */
+html body #services .tile{background:#0d0000!important}
+html body #services .tile img{
+ filter:grayscale(1) contrast(1.25) brightness(1.05) sepia(1) hue-rotate(-48deg) saturate(4.5)!important}
+/* 4 work stage held present */
+html body #work .work__pin{opacity:1!important;visibility:visible!important;
+ transform:none!important;min-height:100svh!important}
+html body #work .work__stage{opacity:1!important;visibility:visible!important;
+ transform:none!important;inset:29vh var(--pad) 15vh!important;z-index:5!important}
+html body #work .project.is-active{display:grid!important;opacity:1!important;
+ visibility:visible!important;transform:none!important;clip-path:none!important}
+html body #work .project.is-active .project__img,
+html body #work .project.is-active .project__text{opacity:1!important;
+ visibility:visible!important;transform:none!important;clip-path:none!important}
+html body #work .work__title{top:8vh!important}
+html body #work .work__controls{opacity:1!important;visibility:visible!important;z-index:8!important}
+/* 5 full-bleed fall + no blank scenes */
+html body .backshot__pin{inset:0!important;margin:0!important;width:100%!important;
+ max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body .backshot__cap{background:transparent!important;box-shadow:none!important;
+ border:0!important;text-shadow:0 2px 20px rgba(0,0,0,.85)!important}
+html body #fall .fall__legacy{font-size:clamp(4.5rem,15vw,15rem)!important;
+ width:100%!important;text-align:center!important;color:#fff!important;
+ text-shadow:0 4px 44px rgba(60,0,0,.85)!important}
+html body .reveal,html body [data-reveal]{opacity:1!important;visibility:visible!important;
+ filter:none!important}
+@media (max-width:760px){
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif!important;
+  font-weight:300!important;color:#fff!important}
+ html body .manifesto>p{font-size:clamp(1.7rem,8vw,2.4rem)!important}
+ html body #work .work__stage{inset:31vh 20px 15vh!important}}
+@media (prefers-reduced-motion:reduce){
+ html body .hero__mega .mega-b{transform:none!important}}
+@media print{
+ html body .manifesto{background:#fff!important}
+ html body .manifesto>p,html body .manifesto>p .script{color:#111!important}
+ html body .manifesto .stats{background:#fff!important}
+ html body .hero__roles{position:static!important;color:#111!important}}
+</style>
 </body>
 </html>

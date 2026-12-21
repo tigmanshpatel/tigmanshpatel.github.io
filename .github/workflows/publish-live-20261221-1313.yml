@@ -1,0 +1,37 @@
+name: Publish live-20261221-1313 to root
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/publish-live-20261221-1313.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download website.zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download live-20261221-1313 --pattern website.zip --clobber
+      - name: Unzip to root
+        run: |
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -q website.zip -d /tmp/site
+          if [ -f /tmp/site/website/index.html ]; then SRC=/tmp/site/website; elif [ -f /tmp/site/index.html ]; then SRC=/tmp/site; else SRC=$(dirname "$(find /tmp/site -name index.html | head -n 1)"); fi
+          echo "SRC=$SRC"; ls -la "$SRC" | head -n 50
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name github-extra -exec rm -rf {} +
+          cp -a "$SRC"/. .
+          rm -f website.zip
+          ls -la | head -n 80
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Publish live-20261221-1313 to root"
+          git push

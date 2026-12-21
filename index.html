@@ -20583,5 +20583,167 @@ html body .bottombar{background:rgba(0,0,0,.92)!important;
  html body .l74-fade{opacity:1!important;filter:none!important;transform:none!important}}
 @media print{html body .hero{background:#fff!important}}
 </style>
+<style id="loop76-top5-again">
+/* Loop 76 — top-5 vs the reference videos, again.
+   1) HERO TYPE: reference hero is elegant serif caps with a
+      script word woven through; ours was light sans. Mega
+      lines -> Cormorant Garamond 500 caps, script smaller.
+   2) NAV SCALE: reference nav is large, two quiet columns;
+      ours was tiny at the far edge with ONLINE + Menu clutter.
+   3) EMBLEM: reference is a small white emblem alone top-left;
+      ours was red with a wordmark beside it.
+   4) HERO CORNERS: reference corners are near-empty (tiny
+      ticks bottom-left); ours stacked intro/avail/sound/chat
+      pills. Same content, quieter scale, no pill boxes.
+   5) WORK BG: reference bg is the current project image,
+      enlarged + blurred, changing per slide; ours was pinned
+      to one fixed texture. Per-project blurred backdrop (JS
+      below), image scrolls up, copy fades in staggered. */
+/* 1 serif mega */
+body>.hero__mega .mega-a,body>.hero__mega .mega-c{
+ font-family:'Cormorant Garamond',Georgia,serif!important;
+ font-weight:500!important;letter-spacing:.015em!important;
+ font-size:clamp(4.2rem,13.2vw,13.2rem)!important;line-height:.94!important}
+body>.hero__mega .mega-b{font-size:clamp(3.4rem,9.5vw,9.5rem)!important;
+ color:#fff!important;opacity:.92}
+/* 2 nav */
+@media (min-width:761px){
+ html body .topnav{gap:5.5vw!important;margin-right:1.5vw}
+ html body .topnav a{font-size:1.02rem!important;font-weight:400!important;
+  line-height:1.42!important;letter-spacing:.01em!important}
+ html body .topbar__status,html body .topbar__cta{display:none!important}
+ /* 3 emblem alone, white */
+ html body .topbar__logo{opacity:0!important;pointer-events:none}
+ html body .emblem{width:52px!important;
+  filter:grayscale(1) brightness(9)!important;opacity:.95}
+ /* 4 quiet corners */
+ html body .hero__intro{font-size:.92rem!important;line-height:1.6!important;
+  max-width:30ch!important;opacity:.92}
+ html body .hero__avail{font-size:.72rem!important;letter-spacing:.08em!important}
+ html body .portrait-tap,html body .sound,html body .wa-float{
+  background:none!important;border:0!important;box-shadow:none!important;
+  font-size:.72rem!important;letter-spacing:.22em!important;
+  text-transform:uppercase!important;padding:.4rem 0!important}
+ html body .wa-float::before{content:""!important}}
+/* 5 work backdrop + slide motion */
+html body #work .work__backdrop{filter:blur(46px) saturate(1.35) brightness(.72)!important;
+ transform:scale(1.18);opacity:.62!important;transition:opacity .45s ease}
+html body #work .work__backdrop.l76-dip{opacity:.18!important}
+html body #work .project.is-active .project__img img{
+ animation:l76-img-up .95s cubic-bezier(.22,1,.36,1) both}
+html body #work .project.is-active .project__text>*{
+ animation:l76-fade-up .8s cubic-bezier(.22,1,.36,1) both}
+html body #work .project.is-active .project__text>*:nth-child(2){animation-delay:.08s}
+html body #work .project.is-active .project__text>*:nth-child(3){animation-delay:.16s}
+html body #work .project.is-active .project__text>*:nth-child(4){animation-delay:.24s}
+html body #work .project.is-active .project__text>*:nth-child(5){animation-delay:.32s}
+@keyframes l76-img-up{from{transform:translateY(7%) scale(1.06);opacity:.35}
+ to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes l76-fade-up{from{opacity:0;transform:translateY(22px)}
+ to{opacity:1;transform:translateY(0)}}
+@media (max-width:760px){
+ body>.hero__mega .mega-a,body>.hero__mega .mega-c{font-size:15.5vw!important}
+ body>.hero__mega .mega-b{font-size:12.5vw!important}}
+@media (prefers-reduced-motion:reduce){
+ html body #work .project.is-active .project__img img,
+ html body #work .project.is-active .project__text>*{animation:none!important}}
+</style>
+<script>
+/* Loop 76/5: backdrop follows the active project image. */
+(function(){"use strict";
+var bd=document.getElementById("workBackdrop");if(!bd)return;
+var last="";
+function sync(){
+ var img=document.querySelector("#work .project.is-active .project__img img");
+ if(!img)return;var src=img.getAttribute("src");if(!src||src===last)return;
+ last=src;bd.classList.add("l76-dip");
+ setTimeout(function(){
+  bd.style.setProperty("background-image",'url("'+src+'")',"important");
+  bd.style.setProperty("background-size","cover","important");
+  bd.style.setProperty("background-position","center","important");
+  bd.classList.remove("l76-dip");},220);}
+new MutationObserver(sync).observe(document.getElementById("workStage"),
+ {subtree:true,attributes:true,attributeFilter:["class"]});
+sync();})();
+</script>
+<style id="loop77-top5-again">
+/* Loop 77 — again after re-capturing Loop 76.
+   1) SERIF MEGA MISSED: Loop 76 selector body>.hero__mega did
+      not match the real DOM; reference hero is serif caps.
+      Correct selector, Georgia fallback while webfont loads.
+   2) MOBILE CLUTTER: intro poster-size, giant Menu pill, red
+      emblem + wordmark; reference mobile is quiet corners.
+   3) AVAIL WRAP: bottom-left block broke into 3 narrow lines;
+      reference corner text sits in wide, calm lines.
+   4) MEGA OFF-CENTRE: type sat left, right third empty;
+      reference type is centred around the portrait.
+   5) BOTTOM BAR: ours shows + marks; reference shows thin
+      white x marks with calm medium text. */
+/* 1 + 4 serif, centred */
+html body .hero__mega{text-align:center!important;width:100%!important;
+ left:0!important;right:0!important}
+html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+ font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif!important;
+ font-weight:500!important;letter-spacing:.02em!important;
+ font-size:clamp(4.2rem,12.6vw,12.6rem)!important;line-height:.94!important}
+html body .hero__mega .mega-b{
+ font-family:'Pinyon Script','Snell Roundhand',cursive!important;
+ font-size:clamp(3.2rem,8.8vw,8.8rem)!important;color:#fff!important}
+html body .topbar__logo{visibility:hidden!important}
+/* 3 avail calm lines */
+html body .hero__avail{max-width:34rem!important}
+html body .hero__avail span{white-space:normal!important}
+/* 5 bottom bar x marks */
+html body .bottombar{font-weight:500!important;letter-spacing:.04em!important;
+ font-size:.82rem!important}
+html body .bottombar .x{font-size:1rem!important;font-weight:300!important;
+ color:#fff!important}
+html body .bottombar .x::after{content:""!important}
+@media (max-width:760px){
+ /* 2 quiet mobile */
+ html body .hero__intro{font-size:1rem!important;line-height:1.6!important;
+  max-width:36ch!important}
+ html body .emblem{filter:grayscale(1) brightness(9)!important;width:44px!important}
+ html body .topbar__cta{background:none!important;border:0!important;
+  box-shadow:none!important;font-size:.8rem!important;
+  letter-spacing:.22em!important;text-transform:uppercase!important;
+  padding:.5rem 0!important;color:#fff!important}
+ html body .portrait-tap{font-size:.7rem!important;letter-spacing:.22em!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{font-size:14.8vw!important}
+ html body .hero__mega .mega-b{font-size:11.5vw!important}}
+</style>
+<style id="loop78-top5-again">
+/* Loop 78 — again: centred serif mega overlapped corner copy;
+   hidden wordmark link still focusable. Mega down a step,
+   corner copy lifted above it, wordmark fully removed from
+   layout (HOME in nav + white emblem carry the corner). */
+html body .topbar__logo{display:none!important}
+html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+ font-size:clamp(3.8rem,10.9vw,10.9rem)!important}
+html body .hero__mega .mega-b{font-size:clamp(2.9rem,7.6vw,7.6rem)!important}
+html body .hero__intro,html body .hero__avail{
+ position:relative!important;z-index:8!important;
+ text-shadow:0 1px 14px rgba(60,0,0,.85),0 0 3px rgba(60,0,0,.9)}
+@media (max-width:760px){
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{font-size:13.6vw!important}
+ html body .hero__mega .mega-b{font-size:10.5vw!important}}
+</style>
+<style id="loop79-top5-again">
+/* Loop 79 — again: Loop 78 position:relative displaced the
+   intro into the avail block; mobile Menu sat under the
+   emblem image. Restore absolute corners (z + shadow only),
+   topbar above emblem, emblem never intercepts taps. */
+html body .hero__intro{position:absolute!important;z-index:70!important}
+html body .hero__avail{position:absolute!important;z-index:195!important}
+html body .topbar{z-index:320!important}
+html body .emblem{pointer-events:none!important}
+html body .topbar__cta{position:relative!important;z-index:321!important}
+</style>
+<style id="loop80-top5-again">
+/* Loop 80 — again: mobile emblem spike overlapped MENU. */
+@media (max-width:760px){
+ html body .topbar{justify-content:flex-end!important}
+ html body .topbar__cta{margin-left:auto!important}}
+</style>
 </body>
 </html>

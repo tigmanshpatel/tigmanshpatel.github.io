@@ -16,7 +16,7 @@ jobs:
         run: |
           mkdir -p /tmp/site
           unzip -q website.zip -d /tmp/site
-          find . -mindepth 1 -maxdepth 1 ! -name .github -exec rm -rf {} +
+          find . -mindepth 1 -maxdepth 1 ! -name .github ! -name .git -exec rm -rf {} +
           cp -a /tmp/site/. .
           rm -f website.zip .github/workflows/publish-live-20261221-0552.yml
       - name: Commit

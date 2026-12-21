@@ -1,0 +1,37 @@
+name: Publish live-20261221-0954
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-live-20261221-0954.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract website.zip to root
+        run: |
+          curl -fL -o /tmp/website.zip https://github.com/tigmanshpatel/tigmanshpatel.github.io/releases/download/live-20261221-0954/website.zip
+          rm -f index.html
+          unzip -o /tmp/website.zip -d .
+          test -f index.html
+          if [ ! -f sitemap.xml ] && [ -f github-extra/sitemap.xml ]; then cp github-extra/sitemap.xml sitemap.xml; fi
+          if [ ! -f robots.txt ] && [ -f github-extra/robots.txt ]; then cp github-extra/robots.txt robots.txt; fi
+          if [ ! -f 404.html ] && [ -f github-extra/404.html ]; then cp github-extra/404.html 404.html; fi
+          if [ ! -f sitemap.xml ]; then printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' '  <url><loc>https://tigmanshpatel.github.io/</loc></url>' '</urlset>' > sitemap.xml; fi
+          if [ ! -f robots.txt ]; then printf '%s\n' 'User-agent: *' 'Allow: /' '' 'Sitemap: https://tigmanshpatel.github.io/sitemap.xml' > robots.txt; fi
+          test -f sitemap.xml
+          test -f robots.txt
+          ls -la
+      - name: Commit published site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Publish live-20261221-0954"
+          git push

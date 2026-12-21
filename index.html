@@ -20014,5 +20014,57 @@ html body .work{height:380vh!important}
  html body .hero__portrait img{-webkit-mask-image:none!important;mask-image:none!important}
  html body #fall .fall__legacy{color:#111!important;text-shadow:none!important}}
 </style>
+<style id="loop-top5-again">
+/* Top-5 difference pass (reference look, own media/text):
+   1 hero black edges + edge-to-edge type + big script overlap
+   2 bottom bar transparent + tick progress   3 flame tears flicker
+   4 work text fade in/out on scroll          5 script stat numerals */
+html body .hero{background:radial-gradient(120% 90% at 50% 42%,#c20500 0%,#8f0300 46%,#2a0000 78%,#000 100%)!important}
+html body .hero__mega .mega-a,html body .hero__mega .mega-c{letter-spacing:-.035em!important;line-height:.86!important}
+html body .hero__mega .mega-b{font-size:15.5vw!important;line-height:.7!important;transform:translate(-6%,.16em) rotate(-4deg)!important}
+html body .bottombar{background:linear-gradient(180deg,transparent,rgba(0,0,0,.45))!important;border-top:0!important}
+#tickProgress{position:fixed;left:var(--pad,4vw);bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:150px;height:9px;z-index:60;pointer-events:none;
+ background:repeating-linear-gradient(90deg,rgba(255,60,50,.28) 0 2px,transparent 2px 6px)}
+#tickProgress i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ff2a20 0 2px,transparent 2px 6px)}
+@keyframes flameFlicker{0%,100%{transform:scaleY(1)}38%{transform:scaleY(1.045)}62%{transform:scaleY(.985)}}
+html body .manifesto__tear,html body .fall__tear{transform-origin:50% 100%;animation:flameFlicker 3.6s ease-in-out infinite!important;will-change:transform}
+html body .manifesto .stats li{border-top:1px solid rgba(255,255,255,.22)!important;padding-top:1.1rem!important}
+html body .manifesto .stats strong{font-family:'Pinyon Script','Snell Roundhand',cursive!important;font-weight:400!important;font-size:clamp(3.4rem,8vw,6.5rem)!important;line-height:.9!important}
+html body .work .project__text{will-change:opacity,transform}
+@media (max-width:760px){#tickProgress{display:none}html body .hero__mega .mega-b{font-size:19vw!important}}
+@media (prefers-reduced-motion:reduce){html body .manifesto__tear,html body .fall__tear{animation:none!important}}
+@media print{#tickProgress{display:none!important}}
+</style>
+<script>
+(function(){
+ var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var tick=document.createElement('div');tick.id='tickProgress';tick.setAttribute('aria-hidden','true');
+ tick.innerHTML='<i></i>';document.body.appendChild(tick);
+ var fill=tick.firstChild;
+ var work=document.querySelector('.work');
+ var texts=work?Array.prototype.slice.call(work.querySelectorAll('.project__text')):[];
+ var ticking=false;
+ function update(){
+  ticking=false;
+  var max=document.documentElement.scrollHeight-innerHeight;
+  fill.style.width=(max>0?Math.min(100,scrollY/max*100):0)+'%';
+  if(reduced||!work||!texts.length)return;
+  var r=work.getBoundingClientRect();
+  if(r.bottom<0||r.top>innerHeight)return;
+  var span=r.height-innerHeight;
+  var p=span>0?Math.min(1,Math.max(0,-r.top/span)):0;
+  var active=p*(texts.length-1);
+  for(var i=0;i<texts.length;i++){
+   var d=Math.abs(i-active);
+   var o=Math.max(0,Math.min(1,1.25-d*1.15));
+   texts[i].style.opacity=o.toFixed(3);
+   texts[i].style.transform='translateY('+((i-active)*26).toFixed(1)+'px)';
+  }
+ }
+ addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+ addEventListener('resize',update,{passive:true});
+ update();
+})();
+</script>
 </body>
 </html>

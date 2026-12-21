@@ -1,0 +1,35 @@
+name: publish-live-20261221-1143
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/publish-live-20261221-1143.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download live-20261221-1143 --pattern website.zip --clobber
+      - name: Unpack to root
+        run: |
+          mkdir -p /tmp/site
+          unzip -q -o website.zip -d /tmp/site
+          if [ -f /tmp/site/index.html ]; then SRC=/tmp/site; else SRC=$(dirname "$(find /tmp/site -name index.html | head -n 1)"); fi
+          echo "SRC=$SRC"
+          rsync -a --exclude .github --exclude github-extra "$SRC"/ ./
+          rm -f website.zip
+      - name: Commit published site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Publish live-20261221-1143 website to root"
+          git push

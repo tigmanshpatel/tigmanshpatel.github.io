@@ -21426,5 +21426,105 @@ html body .manifesto>p .gx{display:inline!important;margin:0!important;
  html body .hero .hero__avail a .gx,html body .hero .hero__avail a .gx2{
   display:inline!important;flex:none!important}}
 </style>
+
+<style id="loop93-top5-again">
+/* Loop 93 — top-5 differences vs the reference, again (fresh
+   7-screen reference capture + Loop 92 desktop/mobile re-read).
+   Own media, words and free fonts only; content, pricing, links
+   and mask behaviour untouched. CSS only, no JS.
+   1) HERO INVERTED: ours was a saturated red field with white
+      type pushed left/right. Reference hero is a black field:
+      flat red grotesque lines centred, red script overlapping
+      the middle, ornament glowing through behind the type.
+   2) BOTTOM BAR A STRIP: ours a solid black strip with +
+      marks. Reference: no strip at all — white labels and
+      thin x marks float on whatever field is behind them.
+   3) EMBLEM + NAV SHRUNK: ours a 28px emblem and shadowed
+      small nav. Reference: large white emblem top-left,
+      plain white nav columns top-right, no shadows.
+   4) STATS WASHED: bright red field, pale ornament glowing
+      white at centre. Reference: flat deep red, ornament
+      dark and faint, black script numerals at the left edge.
+   5) PILL CHROME: service labels in bordered pills, work
+      controls in a rounded black bar. Reference language is
+      flat caps and hairlines — no pills, no rounded bars. */
+/* 1 hero: black field, red centred type, portrait through it */
+html body .hero{background:radial-gradient(62% 56% at 50% 46%,#520200 0%,#200000 46%,#000000 80%)!important}
+html body .hero__portrait img{filter:saturate(1.06) contrast(1.06) brightness(1.14)!important}
+html body .hero__mega{text-align:center!important}
+html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+ color:#e8110c!important;text-shadow:none!important;
+ margin-left:auto!important;margin-right:auto!important;text-align:center!important}
+html body .hero__mega .mega-b{color:#e8110c!important;text-shadow:none!important;
+ margin-left:auto!important;margin-right:auto!important;text-align:center!important}
+html body .hero__intro,html body .hero .hero__avail,html body .hero .hero__roles{
+ color:#fff!important;text-shadow:none!important}
+html body .wa-float{background:rgba(0,0,0,.35)!important;
+ border:1px solid rgba(255,255,255,.55)!important;color:#fff!important;
+ box-shadow:none!important}
+@media (min-width:761px){
+ html body .hero__mega{top:25%!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-size:clamp(4.6rem,11vw,11rem)!important;line-height:.98!important}
+ html body .hero__mega .mega-b{font-size:clamp(4rem,9.5vw,9.5rem)!important;
+  margin-top:-.22em!important;margin-bottom:-.16em!important;line-height:.62!important}
+ html body .hero__intro{top:17vh!important}}
+@media (max-width:760px){
+ html body .hero__mega .mega-a,html body .hero__mega .mega-c{
+  font-size:14.5vw!important;color:#e8110c!important}
+ html body .hero__mega .mega-b{font-size:12.5vw!important;color:#e8110c!important;
+  margin:-.2em auto -.14em!important}}
+/* 2 bottom bar: transparent, thin x marks, plain white labels */
+html body .bottombar{background:transparent!important;border:0!important;
+ box-shadow:none!important;color:#fff!important;font-size:.85rem!important;
+ font-weight:500!important;letter-spacing:.02em!important;
+ padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+html body .bottombar .x::after{content:"\00d7"!important;font-size:1.35rem!important;
+ font-weight:300!important;color:#fff!important;line-height:1!important}
+@media (max-width:760px){html body .bottombar{font-size:.68rem!important}}
+/* 3 emblem large and white, nav plain */
+html body .emblem{width:64px!important;opacity:1!important;
+ filter:grayscale(1) brightness(9)!important}
+html body .topnav a{color:#fff!important;text-shadow:none!important}
+@media (min-width:761px){
+ html body .topnav{gap:6vw!important}
+ html body .topnav a{font-size:1.05rem!important;line-height:1.45!important;
+  font-weight:400!important;letter-spacing:.01em!important}}
+@media (max-width:760px){html body .emblem{width:40px!important}}
+/* 4 stats: flat deep red, dark faint ornament, numerals to edge */
+html body .manifesto .stats{background:#a30d06!important}
+html body .manifesto .stats::after{opacity:.3!important;width:min(260px,30vw)!important;
+ filter:brightness(.5) saturate(1.25)!important}
+html body .manifesto .stats li{border-top:1px solid rgba(0,0,0,.55)!important}
+html body .manifesto .stats strong{color:#0d0000!important;text-shadow:none!important}
+html body .manifesto .stats span{color:#0d0000!important}
+/* 5 flat chrome: no pills, no rounded control bar */
+html body #services .tile figcaption{background:transparent!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;color:#fff!important;
+ letter-spacing:.18em!important;text-transform:uppercase!important}
+html body #work .work__controls{background:transparent!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body #work .work__controls button{background:transparent!important;
+ border:1px solid rgba(255,255,255,.45)!important;border-radius:0!important;
+ color:#fff!important;box-shadow:none!important}
+html body #work .work__skip{background:transparent!important;
+ border:1px solid rgba(255,255,255,.45)!important;border-radius:0!important;
+ color:#fff!important;box-shadow:none!important}
+@media print{html body .hero{background:#fff!important}
+ html body .hero__mega .mega-a,html body .hero__mega .mega-b,
+ html body .hero__mega .mega-c{color:#111!important}
+ html body .manifesto .stats{background:#fff!important}}
+</style>
+
+<style id="loop93-fix">
+/* Loop 93 audit correction: centred BUILDING covered the intro
+   copy on desktop. Intro layers above the mega, narrower and
+   higher; mega drops slightly so the two clear each other. */
+@media (min-width:761px){
+ html body .hero__mega{top:28%!important}
+ html body .hero__intro{top:15vh!important;max-width:25ch!important;
+  font-size:.9rem!important;line-height:1.55!important;z-index:170!important;
+  text-shadow:0 1px 12px rgba(0,0,0,.9)!important}}
+</style>
 </body>
 </html>

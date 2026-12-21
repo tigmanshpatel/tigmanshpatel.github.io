@@ -1,0 +1,30 @@
+name: publish-live-20261221-1356
+on:
+  push:
+    paths: [".github/workflows/publish-live-20261221-1356.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download website.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download live-20261221-1356 --pattern website.zip --dir /tmp/rel
+      - name: Publish to root
+        run: |
+          set -e
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -q /tmp/rel/website.zip -d /tmp/site
+          if [ -f /tmp/site/index.html ]; then SRC=/tmp/site; else SRC=$(find /tmp/site -mindepth 2 -maxdepth 2 -name index.html | head -n1 | xargs -r dirname); fi
+          test -n "$SRC" && test -f "$SRC/index.html"
+          rsync -a --delete --exclude '.git/' --exclude '.github/' "$SRC"/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Publish live-20261221-1356 to root"; git push; fi
